@@ -1,0 +1,807 @@
+{
+  "info": {
+    "name": "AutoStyle - API para socios comerciales (C#)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "La API que AutoStyle expone a sus socios. Cada socio usa SU llave en el header X-API-Key. Antes de correr: levanta la API (dotnet run) y, si usas tu base de datos, cambia las variables codigoPedido y placa por datos reales."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5100"
+    },
+    {
+      "key": "llaveAseguradora",
+      "value": "key-aseguradora-demo-2026"
+    },
+    {
+      "key": "llaveConcesionaria",
+      "value": "key-concesionaria-demo-2026"
+    },
+    {
+      "key": "llaveAlquiler",
+      "value": "key-alquiler-demo-2026"
+    },
+    {
+      "key": "llaveTaller",
+      "value": "key-taller-demo-2026"
+    },
+    {
+      "key": "llaveProveedor",
+      "value": "key-proveedor-demo-2026"
+    },
+    {
+      "key": "codigoPedido",
+      "value": "PED-DEMO01"
+    },
+    {
+      "key": "placa",
+      "value": "ABC123"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Informacion de la API (publica)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Lista los 4 metodos\", function () { pm.expect(pm.response.json().metodos.length).to.eql(4); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": []
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "02 - Estado de la API y la base de datos (publica)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Llega a los datos\", function () { pm.expect(pm.response.json().baseDatos).to.eql(\"ok\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/salud",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "salud"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "03 - SIN llave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/servicios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "servicios"
+          ]
+        },
+        "description": "Restriccion de acceso: sin el header X-API-Key no se puede usar ningun metodo."
+      }
+    },
+    {
+      "name": "04 - Llave invalida (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "esta-llave-no-existe"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/servicios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "servicios"
+          ]
+        },
+        "description": "Una llave que no esta registrada recibe el mismo 401, sin pistas de que fallo."
+      }
+    },
+    {
+      "name": "05 - METODO 1: Servicios y precios (Aseguradora)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Devuelve una lista de servicios con precio\", function () { var j = pm.response.json(); pm.expect(j).to.be.an(\"array\"); pm.expect(j.length).to.be.above(0); pm.expect(j[0]).to.have.property(\"precio\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/servicios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "servicios"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "06 - Servicios con la llave del Proveedor (permitido)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveProveedor}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/servicios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "servicios"
+          ]
+        },
+        "description": "El catalogo lo pueden ver todos los tipos de socio."
+      }
+    },
+    {
+      "name": "07 - METODO 2: Estado de un pedido (Empresa de alquiler)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Trae el estado del pedido\", function () { pm.expect(pm.response.json()).to.have.property(\"estado\"); });",
+              "pm.test(\"No trae datos personales (telefono, correo, direccion, nombre del cliente)\", function () { var t = pm.response.text().toLowerCase(); pm.expect(t).to.not.include(\"telefono\"); pm.expect(t).to.not.include(\"correo\"); pm.expect(t).to.not.include(\"direccion\"); pm.expect(t).to.not.include(\"nombrecliente\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAlquiler}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/{{codigoPedido}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "{{codigoPedido}}"
+          ]
+        },
+        "description": "Pon en la variable codigoPedido un codigo de seguimiento real de tu base de datos (el que ve el cliente en el sitio)."
+      }
+    },
+    {
+      "name": "08 - Pedido inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAlquiler}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/NOEXISTE-999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "NOEXISTE-999"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "09 - Codigo con caracteres invalidos (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Dice cual campo esta mal\", function () { pm.expect(pm.response.json().campos).to.have.property(\"codigo\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAlquiler}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/a'b;--",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "a'b;--"
+          ]
+        },
+        "description": "Validacion de datos: el codigo solo acepta letras, numeros y guiones (tambien frena intentos de inyeccion SQL)."
+      }
+    },
+    {
+      "name": "10 - Pedido con la llave del Proveedor (403 sin permiso)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveProveedor}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/{{codigoPedido}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "{{codigoPedido}}"
+          ]
+        },
+        "description": "Restriccion por tipo de socio: un proveedor de productos no puede consultar pedidos."
+      }
+    },
+    {
+      "name": "11 - METODO 3: Solicitar cotizacion (Aseguradora)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Queda Pendiente y trae el id\", function () { var j = pm.response.json(); pm.expect(j.estado).to.eql(\"Pendiente\"); pm.expect(j.cotizacionId).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cotizaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cotizaciones"
+          ]
+        },
+        "description": "Crea una cotizacion real en la base de datos; el dueno la vera en el panel con el nombre del socio.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCliente\": \"Maria Rodriguez Mora\",\n  \"telefonoCliente\": \"8888-1234\",\n  \"servicioId\": 2,\n  \"mensaje\": \"Cliente de la aseguradora, necesita cotizar un detallado interior.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12 - Cotizacion con datos invalidos (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Detalla cada campo malo\", function () { var c = pm.response.json().campos; pm.expect(c).to.have.property(\"nombreCliente\"); pm.expect(c).to.have.property(\"telefonoCliente\"); pm.expect(c).to.have.property(\"servicioId\"); pm.expect(c).to.have.property(\"mensaje\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cotizaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cotizaciones"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCliente\": \"ab\",\n  \"telefonoCliente\": \"123\",\n  \"servicioId\": \"x\",\n  \"mensaje\": 55\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13 - Cotizacion con servicio inexistente (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cotizaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cotizaciones"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCliente\": \"Maria Rodriguez Mora\",\n  \"telefonoCliente\": \"8888-1234\",\n  \"servicioId\": 99999,\n  \"mensaje\": \"Cliente de la aseguradora, necesita cotizar un detallado interior.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14 - Cotizacion con la llave del Proveedor (403 sin permiso)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveProveedor}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cotizaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cotizaciones"
+          ]
+        },
+        "description": "Un proveedor de productos vende a AutoStyle, no le manda clientes: no tiene permiso.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCliente\": \"Maria Rodriguez Mora\",\n  \"telefonoCliente\": \"8888-1234\",\n  \"servicioId\": 2,\n  \"mensaje\": \"Cliente de la aseguradora, necesita cotizar un detallado interior.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15 - Cotizacion con JSON roto (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveTaller}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cotizaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cotizaciones"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombreCliente\": \"Pedro",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "16 - METODO 4: Historial por placa (Aseguradora)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Trae el vehiculo y sus servicios\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"vehiculo\"); pm.expect(j.servicios).to.be.an(\"array\"); });",
+              "pm.test(\"No trae datos personales (telefono, correo, direccion, nombre del cliente)\", function () { var t = pm.response.text().toLowerCase(); pm.expect(t).to.not.include(\"telefono\"); pm.expect(t).to.not.include(\"correo\"); pm.expect(t).to.not.include(\"direccion\"); pm.expect(t).to.not.include(\"nombrecliente\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/vehiculos/{{placa}}/historial",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "vehiculos",
+            "{{placa}}",
+            "historial"
+          ]
+        },
+        "description": "Pon en la variable placa una placa real que tenga citas 'Completada' en tu base de datos."
+      }
+    },
+    {
+      "name": "17 - Placa inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/vehiculos/ZZZ000/historial",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "vehiculos",
+            "ZZZ000",
+            "historial"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "18 - Historial con la llave de Empresa de alquiler (403 sin permiso)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAlquiler}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/vehiculos/{{placa}}/historial",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "vehiculos",
+            "{{placa}}",
+            "historial"
+          ]
+        },
+        "description": "El historial de un vehiculo solo lo ven aseguradoras, concesionarias y talleres."
+      }
+    },
+    {
+      "name": "19 - Ruta que no existe (404 en JSON)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveAseguradora}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/nada",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "nada"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "20 - Limite de peticiones (correr con Runner, 35 iteraciones)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 mientras no pase el limite, y 429 cuando se pasa\", function () { pm.expect([200, 429]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{llaveTaller}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/servicios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "servicios"
+          ]
+        },
+        "description": "Cada llave tiene un tope de 30 peticiones por minuto. Con el Runner (Run collection, 35 iteraciones, solo esta peticion) las ultimas responden 429."
+      }
+    }
+  ]
+}

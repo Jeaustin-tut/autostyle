@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AutoStyle Detailing | Detallado y Decoración de Autos</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<link rel="stylesheet" href="style.css?v=20261202" />
+<link rel="stylesheet" href="pagos.css?v=20261202" />
+<link rel="stylesheet" href="tse.css?v=20261202" />
+<link rel="stylesheet" href="tipocambio.css?v=20261202" />
+<link rel="stylesheet" href="calidez.css?v=20261202" />
+</head>
+<body class="modo-login">
+
+<a class="saltar" href="#pantallas">Saltar al contenido</a>
+
+<header class="header" id="header">
+  <div class="contenedor header__contenedor">
+    <button type="button" class="header__logo" data-ir="inicio">AutoStyle <span>Detailing</span></button>
+    <div class="header__acciones">
+      <button type="button" class="header__cuenta" id="btnCuentaHeader" data-ir="cuenta" aria-label="Mi cuenta">
+        <i class="fa-solid fa-user"></i>
+      </button>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="nav" id="nav">
+      <!-- H#14: esta lista la llena scripts.js con GET /api/secciones.
+           Lo de aqui adentro es solo un respaldo por si la API no responde. -->
+      <ul class="nav__lista" id="navLista">
+        <li><button type="button" class="nav__enlace" data-ir="inicio"><span class="nav__icono"><i class="fa-solid fa-house"></i></span><span class="nav__texto">Inicio</span></button></li>
+        <li><button type="button" class="nav__enlace" data-ir="servicios"><span class="nav__icono"><i class="fa-solid fa-soap"></i></span><span class="nav__texto">Servicios</span></button></li>
+        <li><button type="button" class="nav__enlace" data-ir="galeria"><span class="nav__icono"><i class="fa-solid fa-images"></i></span><span class="nav__texto">Galería</span></button></li>
+        <li><button type="button" class="nav__enlace" data-ir="resenas"><span class="nav__icono"><i class="fa-solid fa-star"></i></span><span class="nav__texto">Reseñas</span></button></li>
+        <li><button type="button" class="nav__enlace" data-ir="nosotros"><span class="nav__icono"><i class="fa-solid fa-circle-info"></i></span><span class="nav__texto">Nosotros</span></button></li>
+        <li><button type="button" class="nav__enlace" data-ir="contacto"><span class="nav__icono"><i class="fa-solid fa-envelope"></i></span><span class="nav__texto">Contacto</span></button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+
+<main class="pantallas" id="pantallas" tabindex="-1">
+
+ 
+  <!-- ===================================================================
+       H#4: desbloqueo rapido con huella (solo Android, solo si la
+       cuenta - dueño o cliente - lo activo la vez anterior desde
+       #pantalla-cuenta o el panel). Reemplaza a #pantalla-login como
+       primera pantalla SOLO en ese caso (ver DOMContentLoaded).
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-desbloqueo">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="login-publico">
+        <div class="login-publico__logo"><i class="fa-solid fa-fingerprint"></i> AutoStyle <span>Detailing</span></div>
+        <p class="login-publico__subtitulo" id="desbloqueoTexto">Usa tu huella para entrar rápido.</p>
+        <p class="campo__error" id="errorDesbloqueo"></p>
+
+        <button type="button" class="btn btn--primario btn--ancho" id="btnIntentarDesbloqueo">
+          <i class="fa-solid fa-fingerprint"></i> Usar mi huella
+        </button>
+        <div class="login-publico__separador"><span>o</span></div>
+        <button type="button" class="btn btn--secundario btn--ancho" id="btnUsarClaveEnVezDeHuella">
+          <i class="fa-solid fa-keyboard"></i> Escribir mi clave
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla pantalla--activa" id="pantalla-login">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="login-publico">
+        <div class="login-publico__logo"><i class="fa-solid fa-car-side"></i> AutoStyle <span>Detailing</span></div>
+        <p class="login-publico__subtitulo">¡Qué gusto tenerte aquí! Si administras el negocio, inicia sesión; si vienes como cliente, entra y conoce nuestros servicios.</p>
+
+        <form id="formLoginPublico" novalidate>
+          <div class="campo">
+            <label for="loginCorreoPublico">Correo</label>
+            <input type="email" id="loginCorreoPublico" name="correo" autocomplete="username" placeholder="tu@correo.com" />
+          </div>
+          <div class="campo">
+            <label for="loginClavePublico">Clave</label>
+            <input type="password" id="loginClavePublico" name="clave" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <p class="campo__error" id="errorLoginPublico"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-right-to-bracket"></i> Entrar</button>
+          <button type="button" class="enlace-boton login-publico__olvide" data-ir="recuperar">¿Olvidaste tu clave?</button>
+        </form>
+
+        <div class="login-publico__separador"><span>o</span></div>
+
+        <button type="button" class="btn btn--secundario btn--ancho" id="btnContinuarCliente">
+          <i class="fa-solid fa-user"></i> Continuar como cliente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-inicio">
+    <div class="pantalla__interior contenedor">
+      <div class="hero hero--centrada">
+        <p class="hero__etiqueta">Detallado y decoración de autos en Cartago</p>
+        <h1 class="hero__titulo">Tu carro, como nuevo</h1>
+        <p class="hero__texto">Lavado, encerado, detallado interior y protección cerámica, hechos con cariño por gente de Cartago que cuida tu carro como si fuera suyo.</p>
+        <div class="hero__botones">
+          <button type="button" class="btn btn--primario" data-ir="servicios"><i class="fa-solid fa-soap"></i> Ver servicios</button>
+          <button type="button" class="btn btn--secundario" data-ir="contacto"><i class="fa-solid fa-comment-dollar"></i> Pedir cotización</button>
+        </div>
+      </div>
+
+      <!-- Menu de accesos rapidos, tipo app: un boton grande por pantalla -->
+      <div class="accesos" id="accesosRapidos">
+        <button type="button" class="accesos__item" data-ir="servicios">
+          <span class="accesos__icono"><i class="fa-solid fa-soap"></i></span>
+          <span class="accesos__texto">
+            <strong>Servicios</strong>
+            <small>Lavado, encerado y más</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+        <button type="button" class="accesos__item" data-ir="cotizador">
+          <span class="accesos__icono"><i class="fa-solid fa-cart-shopping"></i></span>
+          <span class="accesos__texto">
+            <strong>Armar cotización</strong>
+            <small>Elige servicios para uno o varios autos</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+        <button type="button" class="accesos__item" data-ir="seguimiento">
+          <span class="accesos__icono"><i class="fa-solid fa-truck-fast"></i></span>
+          <span class="accesos__texto">
+            <strong>Seguimiento</strong>
+            <small>Revisa el estado de tu cotización</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+        <button type="button" class="accesos__item" data-ir="galeria">
+          <span class="accesos__icono"><i class="fa-solid fa-images"></i></span>
+          <span class="accesos__texto">
+            <strong>Galería</strong>
+            <small>Antes y después de trabajos reales</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+        <button type="button" class="accesos__item" data-ir="resenas">
+          <span class="accesos__icono"><i class="fa-solid fa-star"></i></span>
+          <span class="accesos__texto">
+            <strong>Reseñas</strong>
+            <small>Lo que opinan nuestros clientes</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+        <button type="button" class="accesos__item" data-ir="nosotros">
+          <span class="accesos__icono"><i class="fa-solid fa-circle-info"></i></span>
+          <span class="accesos__texto">
+            <strong>Nosotros</strong>
+            <small>Quiénes somos</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+        <button type="button" class="accesos__item" data-ir="contacto">
+          <span class="accesos__icono"><i class="fa-solid fa-envelope"></i></span>
+          <span class="accesos__texto">
+            <strong>Contacto</strong>
+            <small>Escríbenos o pide una cotización</small>
+          </span>
+          <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-servicios">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Servicios</h2>
+      <p class="seccion__subtitulo">Elige el servicio que necesita tu vehículo.</p>
+      <div id="serviciosLista" class="servicios__lista" aria-live="polite">
+        <p class="estado-carga">Cargando servicios...</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-galeria">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Galería</h2>
+      <p class="seccion__subtitulo">Antes y después de trabajos reales. Toca una foto para verla en grande.</p>
+
+      <div class="galeria__filtro">
+        <label for="galeriaFiltro">Filtrar por servicio:</label>
+        <select id="galeriaFiltro">
+          <option value="">Todos</option>
+        </select>
+      </div>
+
+      <div id="galeriaGrid" class="galeria__grid" aria-live="polite">
+        <p class="estado-carga">Cargando galería...</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-galeria-detalle">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="galeria"><i class="fa-solid fa-arrow-left"></i> Volver a la galería</button>
+      <h2 id="detalleTitulo" class="seccion__titulo"></h2>
+      <div class="comparacion">
+        <div><span>Antes</span><img id="detalleAntes" alt="Antes" /></div>
+        <div><span>Después</span><img id="detalleDespues" alt="Después" /></div>
+      </div>
+      <p id="detalleDescripcion" class="seccion__subtitulo"></p>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-resenas">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Lo que dicen nuestros clientes</h2>
+      <p id="resenasPromedio" class="resenas__promedio"></p>
+      <div id="resenasLista" class="resenas__lista" aria-live="polite">
+        <p class="estado-carga">Cargando reseñas...</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-nosotros">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Sobre nosotros</h2>
+      <div class="nosotros__imagen" aria-hidden="true"></div>
+      <p>AutoStyle Detailing nació en Cartago con una idea simple: tratar cada carro como si fuera el nuestro. Desde lavados rápidos hasta protección cerámica de larga duración, cuidamos cada detalle con productos de calidad y mano de obra dedicada.</p>
+      <p>Trabajamos con cita previa para darle a cada vehículo el tiempo que necesita.</p>
+      <p>Cuando nos visitas, eres parte de la familia AutoStyle: te explicamos cada paso, respetamos tu tiempo y te avisamos cómo va tu carro.</p>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-contacto">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Contáctanos</h2>
+
+      <ul class="contacto__lista">
+        <li><i class="fa-solid fa-location-dot"></i> Cartago, Costa Rica</li>
+        <li><i class="fa-solid fa-phone"></i> <a href="tel:+50683374022">+506 8337-4022</a></li>
+        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:SolanoJeaustin3@gmail.com">SolanoJeaustin3@gmail.com</a></li>
+        <li><i class="fa-solid fa-clock"></i> Lunes a sábado, 8:00 a.m. - 5:00 p.m.</li>
+      </ul>
+      <div class="contacto__mapa">
+       
+        <iframe
+          src="https://www.google.com/maps?q=Cartago,+Costa+Rica&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+          title="Ubicación de AutoStyle Detailing"
+        ></iframe>
+      </div>
+
+      <form id="formCotizacion" novalidate>
+        <div class="campo">
+          <label for="campoNombre">Nombre</label>
+          <input type="text" id="campoNombre" name="nombre" autocomplete="name" />
+          <span class="campo__error" id="errorNombre"></span>
+        </div>
+
+        <div class="campo">
+          <label for="campoTelefono">Teléfono</label>
+          <input type="tel" id="campoTelefono" name="telefono" placeholder="8888-1234" autocomplete="tel" />
+          <span class="campo__error" id="errorTelefono"></span>
+        </div>
+
+        <div class="campo">
+          <label for="campoServicio">Servicio de interés</label>
+          <select id="campoServicio" name="servicioInteres">
+            <option value="">Selecciona un servicio (opcional)</option>
+          </select>
+          <span class="campo__error" id="errorServicioInteres"></span>
+        </div>
+
+        <div class="campo">
+          <label for="campoMensaje">Mensaje</label>
+          <textarea id="campoMensaje" name="mensaje" rows="4" placeholder="Cuéntanos qué necesitas y te respondemos pronto"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn--primario btn--ancho">Enviar solicitud</button>
+        <p class="campo__error" id="errorGeneral"></p>
+      </form>
+
+      <div class="pie-contacto">
+        <div class="footer__redes">
+          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+        <p>AutoStyle Detailing &copy; <span id="anio"></span></p>
+        <button type="button" class="pie-contacto__login" data-ir="login"><i class="fa-solid fa-right-to-bracket"></i> ¿Eres el dueño? Iniciar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-confirmacion">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="confirmacion">
+        <i class="fa-solid fa-circle-check"></i>
+        <h3>¡Gracias, <span id="confirmacionNombre"></span>!</h3>
+        <p>Recibimos tu solicitud con el número <strong>#<span id="confirmacionId"></span></strong>. Gracias por confiar en nosotros: te contactamos pronto.</p>
+        <div class="confirmacion__botones">
+          <button type="button" class="btn btn--secundario" id="confirmacionVolver">Enviar otra solicitud</button>
+          <button type="button" class="btn btn--primario" data-ir="inicio">Volver al inicio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H#21: cuenta de cliente (login/registro propio, separado del login
+       del dueño que ya existe en #pantalla-login).
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-cuenta">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Mi cuenta</h2>
+
+      <!-- Vista sin sesion -->
+      <div id="cuentaAnonima">
+        <p class="seccion__subtitulo">Inicia sesión o crea una cuenta para guardar tus vehículos y ver tus cotizaciones automáticamente.</p>
+
+        <div class="cuenta__tabs">
+          <button type="button" class="cuenta__tab cuenta__tab--activa" data-tab-cuenta="login">Iniciar sesión</button>
+          <button type="button" class="cuenta__tab" data-tab-cuenta="registro">Crear cuenta</button>
+        </div>
+
+        <form id="formLoginCliente" class="cuenta__form" novalidate>
+          <div class="campo">
+            <label for="loginClienteCorreo">Correo</label>
+            <input type="email" id="loginClienteCorreo" name="email" autocomplete="username" placeholder="tu@correo.com" />
+          </div>
+          <div class="campo">
+            <label for="loginClienteClave">Clave</label>
+            <input type="password" id="loginClienteClave" name="clave" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <p class="campo__error" id="errorLoginCliente"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-right-to-bracket"></i> Entrar</button>
+          <button type="button" class="enlace-boton login-publico__olvide" data-ir="recuperar">¿Olvidaste tu clave?</button>
+        </form>
+
+        <form id="formRegistroCliente" class="cuenta__form oculto" novalidate>
+          <!-- Consulta al TSE (simulado): primero se elige nacional/extranjero, despues se
+               escribe la identificacion y el nombre se llena solo. Ver tse.js. -->
+          <div class="tse" id="tseBloque">
+            <p class="tse__titulo"><i class="fa-solid fa-id-card"></i> Autocompleta tus datos con el TSE</p>
+            <div class="tse__tipos" role="radiogroup" aria-label="¿Eres nacional o extranjero?">
+              <label class="tse__tipo"><input type="radio" name="tseTipo" value="nacional" /><span>Nacional</span></label>
+              <label class="tse__tipo"><input type="radio" name="tseTipo" value="extranjero" /><span>Extranjero</span></label>
+            </div>
+            <div class="campo">
+              <label for="tseIdentificacion" id="tseEtiqueta">Primero elige si eres nacional o extranjero</label>
+              <div class="tse__fila">
+                <input type="text" id="tseIdentificacion" inputmode="numeric" autocomplete="off" maxlength="16" disabled />
+                <button type="button" class="btn btn--secundario" id="btnTseBuscar" disabled>Buscar</button>
+              </div>
+            </div>
+            <p class="tse__estado" id="tseEstado" role="status" aria-live="polite"></p>
+          </div>
+          <div class="campo">
+            <label for="registroNombre">Nombre</label>
+            <input type="text" id="registroNombre" name="nombre" autocomplete="name" />
+          </div>
+          <div class="campo">
+            <label for="registroCorreo">Correo</label>
+            <input type="email" id="registroCorreo" name="email" autocomplete="username" />
+          </div>
+          <div class="campo">
+            <label for="registroTelefono">Teléfono</label>
+            <input type="tel" id="registroTelefono" name="telefono" placeholder="8888-1234" autocomplete="tel" />
+          </div>
+          <div class="campo">
+            <label for="registroClave">Clave</label>
+            <input type="password" id="registroClave" name="clave" autocomplete="new-password" placeholder="Crea una clave segura" />
+          </div>
+          <ul class="requisitos-clave" id="registroClaveRequisitos"></ul>
+          <div class="campo">
+            <label for="registroClaveConfirmar">Confirmar clave</label>
+            <input type="password" id="registroClaveConfirmar" name="claveConfirmar" autocomplete="new-password" placeholder="Escribe la clave otra vez" />
+          </div>
+          <p class="campo__coincide" id="registroClaveCoincide"></p>
+          <p class="campo__error" id="errorRegistroCliente"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-user-plus"></i> Crear cuenta</button>
+        </form>
+
+        <p class="cuenta__nota">¿Prefieres no crear una cuenta? Puedes <button type="button" class="enlace-boton" data-ir="cotizador">armar tu cotización como invitado</button> y te damos un código para darle seguimiento.</p>
+      </div>
+
+      <!-- Vista con sesion -->
+      <div id="cuentaLogueada" class="oculto">
+        <div class="cuenta__resumen">
+          <div class="cuenta__avatar"><i class="fa-solid fa-circle-user"></i></div>
+          <div class="cuenta__resumen-datos">
+            <strong id="cuentaNombreCliente"></strong>
+            <small id="cuentaCorreoCliente"></small>
+          </div>
+        </div>
+
+        <div class="accesos">
+          <button type="button" class="accesos__item" data-ir="vehiculos">
+            <span class="accesos__icono"><i class="fa-solid fa-car"></i></span>
+            <span class="accesos__texto"><strong>Mis vehículos</strong><small>Agrega o quita tus autos</small></span>
+            <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+          </button>
+          <button type="button" class="accesos__item" data-ir="cotizador">
+            <span class="accesos__icono"><i class="fa-solid fa-cart-shopping"></i></span>
+            <span class="accesos__texto"><strong>Armar cotización</strong><small>Elige servicios para tus autos</small></span>
+            <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+          </button>
+          <button type="button" class="accesos__item" data-ir="seguimiento">
+            <span class="accesos__icono"><i class="fa-solid fa-truck-fast"></i></span>
+            <span class="accesos__texto"><strong>Mis cotizaciones</strong><small>Revisa el estado de tus pedidos</small></span>
+            <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+          </button>
+          <button type="button" class="accesos__item" data-ir="cambiar-clave">
+            <span class="accesos__icono"><i class="fa-solid fa-lock"></i></span>
+            <span class="accesos__texto"><strong>Cambiar mi clave</strong><small>Actualiza tu contraseña</small></span>
+            <i class="fa-solid fa-chevron-right accesos__flecha"></i>
+          </button>
+        </div>
+
+        <!-- H#4: solo se muestra dentro de la app de Android, y solo si el
+             celular tiene huella configurada (ver comprobarDisponibilidadBiometriaCliente). -->
+        <div class="cuenta__ajuste oculto" id="filaBiometriaCliente">
+          <span class="accesos__icono"><i class="fa-solid fa-fingerprint"></i></span>
+          <span class="accesos__texto"><strong>Desbloqueo rápido</strong><small>Usa tu huella en vez de escribir tu clave la próxima vez</small></span>
+          <label class="interruptor">
+            <input type="checkbox" id="toggleBiometriaCliente" />
+            <span class="interruptor__pista"><span class="interruptor__bola"></span></span>
+          </label>
+        </div>
+        <p class="campo__error" id="errorBiometriaCliente"></p>
+
+        <!-- HU5: Google Authenticator opcional por cuenta. El interruptor
+             solo refleja/pide el cambio; la activacion de verdad no queda
+             hecha hasta confirmar el primer codigo (panelActivarTotpCliente). -->
+        <div class="cuenta__ajuste">
+          <span class="accesos__icono"><i class="fa-solid fa-mobile-screen-button"></i></span>
+          <span class="accesos__texto"><strong>Google Authenticator</strong><small>Usa el código de la app en vez del que llega por correo al iniciar sesión</small></span>
+          <label class="interruptor">
+            <input type="checkbox" id="toggleTotpCliente" />
+            <span class="interruptor__pista"><span class="interruptor__bola"></span></span>
+          </label>
+        </div>
+        <p class="campo__error" id="errorTotpCliente"></p>
+
+        <div class="cuenta__ajuste-detalle oculto" id="panelActivarTotpCliente">
+          <p class="clave-vencida__aviso">Escanea este código QR con Google Authenticator (o escribe el código de abajo a mano en la app) y después escribe aquí el código de 6 dígitos que te muestre, para confirmar que quedó bien configurada.</p>
+          <img id="totpQrCliente" alt="Código QR para activar Google Authenticator" style="display:block;margin:12px auto;max-width:200px;width:100%;" />
+          <p style="text-align:center;font-family:monospace;letter-spacing:2px;word-break:break-all;" id="totpSecretoCliente"></p>
+          <div class="campo">
+            <label for="totpConfirmarCodigoCliente">Código de 6 dígitos</label>
+            <input type="text" id="totpConfirmarCodigoCliente" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" />
+          </div>
+          <p class="campo__error" id="errorActivarTotpCliente"></p>
+          <button type="button" class="btn btn--primario btn--ancho" id="btnConfirmarActivarTotpCliente"><i class="fa-solid fa-check"></i> Confirmar y activar</button>
+          <button type="button" class="enlace-boton" id="btnCancelarActivarTotpCliente">Cancelar</button>
+        </div>
+
+        <div class="cuenta__ajuste-detalle oculto" id="panelDesactivarTotpCliente">
+          <p class="clave-vencida__aviso">Escribe tu clave actual para desactivar Google Authenticator. Vuelves a recibir el código por correo en cada inicio de sesión.</p>
+          <div class="campo">
+            <label for="totpClaveDesactivarCliente">Tu clave actual</label>
+            <input type="password" id="totpClaveDesactivarCliente" autocomplete="current-password" placeholder="Confirma tu clave" />
+          </div>
+          <p class="campo__error" id="errorDesactivarTotpCliente"></p>
+          <button type="button" class="btn btn--secundario btn--ancho" id="btnConfirmarDesactivarTotpCliente"><i class="fa-solid fa-xmark"></i> Desactivar</button>
+          <button type="button" class="enlace-boton" id="btnCancelarDesactivarTotpCliente">Cancelar</button>
+        </div>
+
+        <button type="button" class="btn btn--secundario btn--ancho" id="btnCerrarSesionCliente" style="margin-top:20px;"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H3: recuperar clave por correo. Sirve tanto para el dueño como
+       para un cliente con cuenta (ver src/services/recuperacionService.js):
+       la persona solo escribe su correo, el backend decide cual es.
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-recuperar">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <button type="button" class="btn-volver" data-ir="login"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+      <div class="login-publico">
+        <div class="login-publico__logo"><i class="fa-solid fa-key"></i> Recuperar clave</div>
+        <p class="login-publico__subtitulo">Escribe el correo de tu cuenta (sea de dueño o de cliente) y te mandamos un código.</p>
+
+        <div class="recuperar__pasos">
+          <span class="recuperar__paso recuperar__paso--activo" id="recuperarPaso1"></span>
+          <span class="recuperar__paso" id="recuperarPaso2"></span>
+        </div>
+
+        <form id="formRecuperarSolicitar" novalidate>
+          <div class="campo">
+            <label for="recuperarCorreo">Correo</label>
+            <input type="email" id="recuperarCorreo" name="correo" autocomplete="username" placeholder="tu@correo.com" />
+          </div>
+          <p class="campo__error" id="errorRecuperarSolicitar"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-paper-plane"></i> Enviar código</button>
+        </form>
+
+        <form id="formRecuperarConfirmar" class="oculto" novalidate>
+          <p class="clave-vencida__aviso" id="recuperarAvisoCorreo"></p>
+          <div class="campo">
+            <label for="recuperarCodigo">Código de 6 caracteres</label>
+            <input type="text" id="recuperarCodigo" name="codigo" maxlength="6" autocomplete="one-time-code" placeholder="ABC123" style="text-transform:uppercase; letter-spacing:3px;" />
+          </div>
+          <div class="campo">
+            <label for="recuperarClaveNueva">Clave nueva</label>
+            <input type="password" id="recuperarClaveNueva" name="claveNueva" autocomplete="new-password" placeholder="Crea una clave segura" />
+          </div>
+          <ul class="requisitos-clave" id="recuperarClaveRequisitos"></ul>
+          <div class="campo">
+            <label for="recuperarClaveConfirmar">Confirmar clave</label>
+            <input type="password" id="recuperarClaveConfirmar" name="claveConfirmar" autocomplete="new-password" placeholder="Escribe la clave otra vez" />
+          </div>
+          <p class="campo__coincide" id="recuperarClaveCoincide"></p>
+          <p class="campo__error" id="errorRecuperarConfirmar"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-check"></i> Cambiar clave</button>
+          <button type="button" class="enlace-boton login-publico__olvide" id="btnRecuperarReenviar">¿No te llegó? Pedir otro código</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H3/HU4: clave vencida (vigencia): el login (dueño o cliente) no
+       entrega sesion normal, entrega un token temporal que solo sirve
+       para esta pantalla (ver manejarLoginPublico/manejarLoginCliente).
+       =================================================================== -->
+  <!-- ===================================================================
+       H#4: MFA obligatorio despues de un login correcto (dueño o
+       cliente) o de cambiar una clave vencida. El codigo de 6
+       caracteres llega al correo y vence en 2 minutos.
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-mfa">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="login-publico">
+        <div class="login-publico__logo"><i class="fa-solid fa-shield-halved"></i> Verifica tu identidad</div>
+        <p class="clave-vencida__aviso">Te enviamos un código de 6 caracteres a tu correo. Escríbelo aquí para terminar de entrar (vence en 2 minutos).</p>
+
+        <form id="formMfa" novalidate>
+          <div class="campo">
+            <label for="mfaCodigo">Código de 6 caracteres</label>
+            <input type="text" id="mfaCodigo" name="codigo" maxlength="6" autocomplete="one-time-code" placeholder="ABC123" style="text-transform:uppercase; letter-spacing:3px;" />
+          </div>
+          <p class="campo__error" id="errorMfa"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-check"></i> Confirmar</button>
+          <button type="button" class="enlace-boton login-publico__olvide" id="btnReenviarMfa">¿No llegó? Reenviar código</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       HU5: segundo paso del login cuando la cuenta (dueño o cliente)
+       activo Google Authenticator - en vez de pedir el codigo que llega
+       al correo (pantalla-mfa de arriba), aqui se pide el codigo que
+       muestra la app en ese momento. No hay "reenviar": el codigo de la
+       app cambia solo cada 30 segundos.
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-totp">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="login-publico">
+        <div class="login-publico__logo"><i class="fa-solid fa-mobile-screen-button"></i> Verifica tu identidad</div>
+        <p class="clave-vencida__aviso">Abre Google Authenticator y escribe el código de 6 dígitos que te está mostrando en este momento.</p>
+
+        <form id="formTotp" novalidate>
+          <div class="campo">
+            <label for="totpCodigoLogin">Código de la app</label>
+            <input type="text" id="totpCodigoLogin" name="codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" style="letter-spacing:3px;" />
+          </div>
+          <p class="campo__error" id="errorTotp"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-check"></i> Confirmar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-clave-vencida">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="login-publico">
+        <div class="login-publico__logo"><i class="fa-solid fa-hourglass-end"></i> Tu clave venció</div>
+        <p class="clave-vencida__aviso">Por seguridad hay que cambiar tu clave cada cierto tiempo. Crea una nueva para continuar.</p>
+
+        <form id="formClaveVencida" novalidate>
+          <div class="campo">
+            <label for="claveVencidaNueva">Clave nueva</label>
+            <input type="password" id="claveVencidaNueva" name="claveNueva" autocomplete="new-password" placeholder="Crea una clave segura" />
+          </div>
+          <ul class="requisitos-clave" id="claveVencidaRequisitos"></ul>
+          <div class="campo">
+            <label for="claveVencidaConfirmar">Confirmar clave</label>
+            <input type="password" id="claveVencidaConfirmar" name="claveConfirmar" autocomplete="new-password" placeholder="Escribe la clave otra vez" />
+          </div>
+          <p class="campo__coincide" id="claveVencidaCoincide"></p>
+          <p class="campo__error" id="errorClaveVencida"></p>
+          <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-check"></i> Cambiar y continuar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H3: cambiar clave estando logueado (cliente). Pide la clave
+       actual + la nueva (con el mismo checklist en vivo).
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-cambiar-clave">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="cuenta"><i class="fa-solid fa-arrow-left"></i> Mi cuenta</button>
+      <h2 class="seccion__titulo">Cambiar mi clave</h2>
+
+      <form id="formCambiarClaveCliente" novalidate>
+        <div class="campo">
+          <label for="cambiarClaveActual">Clave actual</label>
+          <input type="password" id="cambiarClaveActual" name="claveActual" autocomplete="current-password" />
+        </div>
+        <div class="campo">
+          <label for="cambiarClaveNueva">Clave nueva</label>
+          <input type="password" id="cambiarClaveNueva" name="claveNueva" autocomplete="new-password" />
+        </div>
+        <ul class="requisitos-clave" id="cambiarClaveRequisitos"></ul>
+        <div class="campo">
+          <label for="cambiarClaveConfirmar">Confirmar clave nueva</label>
+          <input type="password" id="cambiarClaveConfirmar" name="claveConfirmar" autocomplete="new-password" />
+        </div>
+        <p class="campo__coincide" id="cambiarClaveCoincide"></p>
+        <p class="campo__error" id="errorCambiarClave"></p>
+        <p class="campo__exito" id="exitoCambiarClave"></p>
+        <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-check"></i> Guardar clave nueva</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H#21: "Mis vehiculos" del lado del cliente (solo logueado).
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-vehiculos">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="cuenta"><i class="fa-solid fa-arrow-left"></i> Mi cuenta</button>
+      <h2 class="seccion__titulo">Mis vehículos</h2>
+      <p class="seccion__subtitulo">Guarda tus autos para elegirlos rápido al armar una cotización.</p>
+
+      <div id="vehiculosLista" class="vehiculos__lista" aria-live="polite">
+        <p class="estado-carga">Cargando...</p>
+      </div>
+
+      <form id="formVehiculoNuevo" class="vehiculo__form" novalidate>
+        <h3 class="vehiculo__form-titulo"><i class="fa-solid fa-plus"></i> Agregar vehículo</h3>
+        <!-- Marca -> Modelo -> Año en cascada. Nada viene precargado aqui: cada
+             lista se pide por AJAX (fetch a /api/catalogo-vehiculos) a la base de
+             datos solo cuando se elige el paso anterior, sin recargar la pagina.
+             Si el carro no esta en el catalogo, "Otra marca" / "Otro modelo"
+             habilita un campo de texto para escribirlo a mano. -->
+        <div class="campo">
+          <label for="vehMarca">Marca</label>
+          <select id="vehMarca"><option value="">Cargando marcas...</option></select>
+          <input type="text" id="vehMarcaOtra" aria-label="Escribe la marca" class="oculto" maxlength="60" placeholder="Escribe la marca" />
+        </div>
+        <div class="campo oculto" id="campoVehModelo">
+          <label for="vehModelo">Modelo</label>
+          <select id="vehModelo" disabled></select>
+          <input type="text" id="vehModeloOtro" aria-label="Escribe el modelo" class="oculto" maxlength="80" placeholder="Escribe el modelo" />
+        </div>
+        <div class="campo oculto" id="campoVehAnio">
+          <label for="vehAnio">Año</label>
+          <select id="vehAnio" disabled></select>
+          <input type="number" id="vehAnioLibre" aria-label="Escribe el año" class="oculto" placeholder="2020" min="1950" max="2100" />
+        </div>
+        <div class="campo">
+          <label for="vehPlaca">Placa</label>
+          <input type="text" id="vehPlaca" placeholder="ABC123" />
+        </div>
+        <div class="campo">
+          <label for="vehColor">Color</label>
+          <input type="text" id="vehColor" placeholder="Blanco" />
+        </div>
+        <p class="campo__error" id="errorVehiculoNuevo"></p>
+        <button type="submit" class="btn btn--primario btn--ancho"><i class="fa-solid fa-plus"></i> Agregar vehículo</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H#22: cotizador estilo carrito de compras. Funciona logueado
+       (elige entre sus vehiculos guardados) o como invitado (escribe los
+       datos del vehiculo directo aqui, y se crea junto con el pedido).
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-cotizador">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Armar cotización</h2>
+      <p class="seccion__subtitulo cotizador__subtitulo">Vamos paso a paso: elige un vehículo, marca los servicios que quieres y agrégalo al carrito. Si tienes más de un auto, repite el proceso antes de enviar.</p>
+
+      <div class="cotizador__paso">
+        <h3>1. Vehículo</h3>
+
+        <div id="cotizadorVehiculoGuardado" class="campo oculto">
+          <label for="cotVehiculoGuardado">Elige uno de tus vehículos</label>
+          <select id="cotVehiculoGuardado"></select>
+          <button type="button" class="enlace-boton" data-ir="vehiculos">+ Agregar otro vehículo</button>
+        </div>
+
+        <div id="cotizadorVehiculoNuevo" class="cotizador__vehiculo-nuevo">
+          <!-- Marca -> Modelo -> Año en cascada (AJAX a /api/catalogo-vehiculos),
+               igual que en "Mis vehiculos". "Otra marca" / "Otro modelo" permite
+               escribirlo a mano si el carro no esta en el catalogo. -->
+          <div class="campo">
+            <label for="cotMarca">Marca</label>
+            <select id="cotMarca"><option value="">Cargando marcas...</option></select>
+            <input type="text" id="cotMarcaOtra" aria-label="Escribe la marca" class="oculto" maxlength="60" placeholder="Escribe la marca" />
+          </div>
+          <div class="campo oculto" id="campoCotModelo">
+            <label for="cotModelo">Modelo</label>
+            <select id="cotModelo" disabled></select>
+            <input type="text" id="cotModeloOtro" aria-label="Escribe el modelo" class="oculto" maxlength="80" placeholder="Escribe el modelo" />
+          </div>
+          <div class="campo oculto" id="campoCotAnio">
+            <label for="cotAnio">Año</label>
+            <select id="cotAnio" disabled></select>
+            <input type="number" id="cotAnioLibre" aria-label="Escribe el año" class="oculto" placeholder="2020" min="1950" max="2100" />
+          </div>
+          <div class="campo">
+            <label for="cotPlaca">Placa</label>
+            <input type="text" id="cotPlaca" placeholder="ABC123" />
+          </div>
+          <div class="campo">
+            <label for="cotColor">Color</label>
+            <input type="text" id="cotColor" placeholder="Blanco" />
+          </div>
+        </div>
+
+        <p id="cotizadorSinVehiculos" class="estado-vacio oculto">No tienes vehículos guardados todavía. <button type="button" class="enlace-boton" data-ir="vehiculos">Agrega uno primero</button>.</p>
+      </div>
+
+      <div class="cotizador__paso">
+        <h3>2. Servicios para este vehículo</h3>
+        <div id="cotizadorServicios" class="cotizador__servicios" aria-live="polite">
+          <p class="estado-carga">Cargando servicios...</p>
+        </div>
+      </div>
+
+      <p class="campo__error" id="errorCotizadorAgregar"></p>
+      <button type="button" class="btn btn--secundario btn--ancho" id="btnAgregarAlCarrito"><i class="fa-solid fa-cart-plus"></i> Agregar vehículo al carrito</button>
+
+      <div class="cotizador__paso">
+        <h3>3. Tu carrito</h3>
+        <div id="carritoLista" class="carrito__lista">
+          <p class="estado-vacio">Todavía no agregas ningún vehículo.</p>
+        </div>
+        <div class="carrito__total">
+          <span>Total</span>
+          <strong id="carritoTotal">₡0</strong>
+        </div>
+
+        <!-- Tipo de cambio del dolar (web service del BCCR, via /api/tipo-cambio). Lo llena tipocambio.js.
+             Es solo informativo: los precios y el total siguen siendo en colones. -->
+        <div class="tipo-cambio" id="tipoCambio" aria-live="polite">
+          <p class="tipo-cambio__titulo"><i class="fa-solid fa-dollar-sign"></i> Tipo de cambio del dólar · BCCR</p>
+          <div class="tipo-cambio__valores">
+            <div><span>Compra</span><strong id="tcCompra">—</strong></div>
+            <div><span>Venta</span><strong id="tcVenta">—</strong></div>
+          </div>
+          <p class="tipo-cambio__fecha" id="tcFecha">Consultando al Banco Central…</p>
+          <p class="tipo-cambio__aviso oculto" id="tcAviso"></p>
+          <div class="tipo-cambio__usd">
+            <span>Total aproximado en dólares</span>
+            <strong id="tcTotalUsd">US$0.00</strong>
+          </div>
+          <small class="tipo-cambio__nota">Referencia calculada con el tipo de cambio de venta. El cobro se hace en colones.</small>
+        </div>
+      </div>
+
+      <!-- Ubicacion en cascada: pais -> provincia/departamento -> canton/distrito/municipio
+           -> distrito/corregimiento. Ningun dato viene precargado aqui: cada lista se
+           pide por AJAX (fetch a /api/ubicaciones) a la base de datos solo cuando la
+           persona elige el nivel anterior, y NO se recarga la pagina. Los nombres de
+           cada nivel (Provincia, Canton, ...) cambian segun el pais elegido. -->
+      <div class="cotizador__paso" id="cotizadorUbicacion">
+        <h3>4. ¿Dónde atendemos tu vehículo?</h3>
+        <div class="campo">
+          <label for="cotPais">País</label>
+          <select id="cotPais"><option value="">Cargando países...</option></select>
+        </div>
+        <div class="campo oculto" id="campoNivel1">
+          <label for="cotNivel1" id="etiquetaNivel1">Provincia</label>
+          <select id="cotNivel1" disabled></select>
+        </div>
+        <div class="campo oculto" id="campoNivel2">
+          <label for="cotNivel2" id="etiquetaNivel2">Cantón</label>
+          <select id="cotNivel2" disabled></select>
+        </div>
+        <div class="campo oculto" id="campoNivel3">
+          <label for="cotNivel3" id="etiquetaNivel3">Distrito</label>
+          <select id="cotNivel3" disabled></select>
+        </div>
+        <div class="campo">
+          <label for="cotOtrasSenas">Otras señas (opcional)</label>
+          <input type="text" id="cotOtrasSenas" maxlength="250" placeholder="Ej: 200 m norte de la iglesia, portón negro" />
+        </div>
+        <p class="campo__error" id="errorCotizadorUbicacion"></p>
+      </div>
+
+      <div class="cotizador__paso" id="cotizadorDatosInvitado">
+        <h3>5. Tus datos</h3>
+        <div class="campo">
+          <label for="cotNombre">Nombre</label>
+          <input type="text" id="cotNombre" placeholder="Tu nombre" />
+        </div>
+        <div class="campo">
+          <label for="cotTelefono">Teléfono</label>
+          <input type="tel" id="cotTelefono" placeholder="8888-1234" />
+        </div>
+        <div class="campo">
+          <label for="cotCorreo">Correo (opcional)</label>
+          <input type="email" id="cotCorreo" placeholder="tu@correo.com" />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="cotNotas">Notas para el dueño (opcional)</label>
+        <textarea id="cotNotas" rows="3" placeholder="Algo que debamos saber..."></textarea>
+      </div>
+
+      <p class="campo__error" id="errorCotizadorEnviar"></p>
+      <button type="button" class="btn btn--primario btn--ancho" id="btnEnviarCotizacion"><i class="fa-solid fa-paper-plane"></i> Enviar cotización</button>
+    </div>
+  </section>
+
+  <section class="pantalla" id="pantalla-cotizador-confirmacion">
+    <div class="pantalla__interior contenedor pantalla--centrada">
+      <div class="confirmacion">
+        <i class="fa-solid fa-circle-check"></i>
+        <h3>¡Listo, ya quedó!</h3>
+        <p>Recibimos tu cotización. Guarda este código: con él puedes ver cómo va tu carro cuando quieras.</p>
+        <p class="confirmacion__codigo" id="cotizadorCodigoGenerado"></p>
+        <div class="confirmacion__botones">
+          <button type="button" class="btn btn--secundario" data-ir="inicio">Volver al inicio</button>
+          <button type="button" class="btn btn--primario" id="btnVerSeguimientoDesdeConfirmacion">Ver seguimiento</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       H#23: seguimiento tipo "paquete". Logueado ve su lista de pedidos
+       automatico; cualquiera (incluso invitado) puede buscar por codigo.
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-seguimiento">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="inicio"><i class="fa-solid fa-arrow-left"></i> Inicio</button>
+      <h2 class="seccion__titulo">Seguimiento</h2>
+
+      <div id="seguimientoMios" class="oculto">
+        <p class="seccion__subtitulo">Tus cotizaciones.</p>
+        <div id="pedidosMiosLista" class="pedidos__lista" aria-live="polite">
+          <p class="estado-carga">Cargando...</p>
+        </div>
+      </div>
+
+      <div id="seguimientoBuscador">
+        <p class="seccion__subtitulo">Escribe el código de seguimiento que te dimos al enviar tu cotización (se ve como AS-4F2K) y te mostramos cómo va tu carro.</p>
+        <div class="seguimiento__buscador">
+          <input type="text" id="seguimientoCodigoInput" aria-label="Código de seguimiento" placeholder="AS-4F2K" />
+          <button type="button" class="btn btn--primario" id="btnBuscarSeguimiento"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+        </div>
+        <p class="campo__error" id="errorSeguimientoBuscador"></p>
+      </div>
+
+      <div id="seguimientoResultado" class="oculto"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       Pasarela de pagos (simulada). El cliente paga un pedido con el
+       servicio ya hecho: con TARJETA (los datos van a la API del banco) o
+       con SINPE MOVIL (se manda el telefono de quien paga). La logica vive
+       en pagos.js; las reglas (formato de tarjeta, aprobar/rechazar) las
+       aplica el backend y el banco, no esta pantalla.
+       =================================================================== -->
+  <section class="pantalla" id="pantalla-pago">
+    <div class="pantalla__interior contenedor">
+      <button type="button" class="btn-volver" data-ir="seguimiento"><i class="fa-solid fa-arrow-left"></i> Seguimiento</button>
+      <h2 class="seccion__titulo">Pagar</h2>
+
+      <div id="pagoFormulario">
+        <div class="pago__resumen">
+          <div>
+            <span class="pago__resumen-etiqueta">Cotización</span>
+            <strong id="pagoCodigo"></strong>
+          </div>
+          <div class="pago__resumen-total">
+            <span class="pago__resumen-etiqueta">Total a pagar</span>
+            <strong id="pagoTotal"></strong>
+          </div>
+        </div>
+
+        <div class="pago__metodos" role="tablist" aria-label="Método de pago">
+          <button type="button" class="pago__metodo pago__metodo--activo" role="tab" aria-selected="true" data-pago-metodo="tarjeta"><i class="fa-regular fa-credit-card"></i> Tarjeta</button>
+          <button type="button" class="pago__metodo" role="tab" aria-selected="false" data-pago-metodo="sinpe"><i class="fa-solid fa-mobile-screen-button"></i> SINPE Móvil</button>
+          <button type="button" class="pago__metodo" role="tab" aria-selected="false" data-pago-metodo="paypal"><i class="fa-brands fa-paypal"></i> PayPal</button>
+        </div>
+
+        <form id="formPagoTarjeta" class="pago__panel" novalidate autocomplete="off">
+          <div class="campo">
+            <label for="pagoNumero">Número de tarjeta <span class="pago__marca" id="pagoMarca"></span></label>
+            <input type="text" id="pagoNumero" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19" />
+            <p class="campo__error" id="errorPagoNumero"></p>
+          </div>
+          <div class="pago__fila">
+            <div class="campo">
+              <label for="pagoVencimiento">Vencimiento</label>
+              <input type="text" id="pagoVencimiento" inputmode="numeric" autocomplete="off" placeholder="MM/AA" maxlength="5" />
+              <p class="campo__error" id="errorPagoVencimiento"></p>
+            </div>
+            <div class="campo">
+              <label for="pagoCvv">CVV</label>
+              <input type="password" id="pagoCvv" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" />
+              <p class="campo__error" id="errorPagoCvv"></p>
+            </div>
+          </div>
+          <p class="pago__nota"><i class="fa-solid fa-circle-info"></i> Aceptamos VISA (empieza con 4), MASTERCARD (empieza con 5) y AMERICAN EXPRESS (empieza con 3).</p>
+          <p class="campo__error" id="errorPagoTarjeta"></p>
+          <button type="submit" class="btn btn--primario btn--ancho" id="btnPagarTarjeta"><i class="fa-solid fa-lock"></i> Pagar con tarjeta</button>
+        </form>
+
+        <form id="formPagoSinpe" class="pago__panel oculto" novalidate autocomplete="off">
+          <div class="pago__sinpe-info">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <p>Pagarás por SINPE Móvil a <strong>AutoStyle Detailing (8888-8888)</strong>. Escribe el número de teléfono desde el que estás pagando.</p>
+          </div>
+          <div class="campo">
+            <label for="pagoTelefono">Tu número de teléfono</label>
+            <input type="tel" id="pagoTelefono" inputmode="tel" autocomplete="off" placeholder="8888-1234" maxlength="16" />
+            <p class="campo__error" id="errorPagoTelefono"></p>
+          </div>
+          <p class="campo__error" id="errorPagoSinpe"></p>
+          <button type="submit" class="btn btn--primario btn--ancho" id="btnPagarSinpe"><i class="fa-solid fa-mobile-screen-button"></i> Pagar con SINPE Móvil</button>
+        </form>
+
+        <!-- PayPal: el boton te lleva al sitio de PayPal y, al terminar, PayPal te regresa aqui.
+             Lo maneja paypal.js; el servidor calcula el monto en dolares (PayPal no acepta colones). -->
+        <div id="panelPagoPaypal" class="pago__panel oculto">
+          <div class="pago__paypal-info">
+            <i class="fa-brands fa-paypal"></i>
+            <p>Te llevaremos al sitio de <strong>PayPal</strong> para que pagues con tu cuenta o tarjeta. Cuando termines, regresas aquí automáticamente.</p>
+          </div>
+          <dl class="pago__conversion">
+            <div><dt>Total del pedido</dt><dd id="ppColones">—</dd></div>
+            <div><dt>Tipo de cambio (venta BCCR)</dt><dd id="ppTipoCambio">—</dd></div>
+            <div class="pago__conversion-total"><dt>PayPal cobrará aprox.</dt><dd id="ppUsd">—</dd></div>
+          </dl>
+          <p class="pago__nota"><i class="fa-solid fa-circle-info"></i> PayPal no cobra en colones, por eso se cobra el equivalente en dólares. El monto exacto se calcula al momento de pagar.</p>
+          <p class="campo__error" id="errorPagoPaypal"></p>
+          <button type="button" class="btn btn--primario btn--ancho" id="btnPagarPaypal"><i class="fa-brands fa-paypal"></i> Pagar con PayPal</button>
+        </div>
+      </div>
+
+      <div id="pagoResultado" class="confirmacion pago__resultado oculto" aria-live="polite">
+        <i id="pagoResultadoIcono" class="fa-solid fa-circle-check"></i>
+        <h3 id="pagoResultadoTitulo"></h3>
+        <p id="pagoResultadoMensaje"></p>
+        <dl class="pago__comprobante oculto" id="pagoComprobante"></dl>
+        <div class="confirmacion__botones">
+          <button type="button" class="btn btn--primario oculto" id="btnPagoReintentar">Intentar de nuevo</button>
+          <button type="button" class="btn btn--secundario" id="btnPagoVerSeguimiento">Ver seguimiento</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Barra inferior tipo app (solo en celular; en pantallas anchas se
+     oculta porque ya esta el menu de arriba). Los mismos 5 botones
+     usan data-ir, asi que reutilizan el mismo "escucha-clics". -->
+<nav class="tab-inferior" id="tabInferior" aria-label="Navegación principal">
+  <button type="button" class="tab-inferior__item" data-ir="inicio"><i class="fa-solid fa-house"></i><span>Inicio</span></button>
+  <button type="button" class="tab-inferior__item" data-ir="servicios"><i class="fa-solid fa-soap"></i><span>Servicios</span></button>
+  <button type="button" class="tab-inferior__item" data-ir="galeria"><i class="fa-solid fa-images"></i><span>Galería</span></button>
+  <button type="button" class="tab-inferior__item" data-ir="resenas"><i class="fa-solid fa-star"></i><span>Reseñas</span></button>
+  <button type="button" class="tab-inferior__item" data-ir="contacto"><i class="fa-solid fa-envelope"></i><span>Contacto</span></button>
+  <button type="button" class="tab-inferior__item" data-ir="cuenta"><i class="fa-solid fa-user"></i><span>Cuenta</span></button>
+</nav>
+
+<a
+  class="whatsapp-flotante"
+  href="https://wa.me/50687340988?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20sus%20servicios%20de%20detallado"
+  target="_blank"
+  rel="noopener"
+  aria-label="Escríbenos por WhatsApp"
+>
+  <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<script src="config.js"></script>
+<!-- ?v= al final (H7-bugfix): fuerza al navegador a bajar la version
+     nueva del archivo en vez de quedarse con una copia vieja en cache.
+     Cada vez que se edite scripts.js, hay que subir este numero. -->
+<script src="scripts.js?v=20261202"></script>
+<script src="pagos.js?v=20261127"></script>
+<script src="tse.js?v=20261125"></script>
+<script src="tipocambio.js?v=20261126"></script>
+<script src="paypal.js?v=20261127"></script>
+<script src="calidez.js?v=20261202"></script>
+</body>
+</html>

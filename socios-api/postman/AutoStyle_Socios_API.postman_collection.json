@@ -1,0 +1,561 @@
+{
+  "info": {
+    "name": "AutoStyle - API de socios (Python)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Antes de correr: en la pestana Variables de esta coleccion pon tu llave en 'apiKey' (la misma SOCIOS_API_KEY del .env de socios-api). Corre las peticiones en orden (o con Runner)."
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "apiKey",
+      "value": "PON-AQUI-TU-LLAVE"
+    },
+    {
+      "key": "socioId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Estado de la API (sin llave)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/salud",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "salud"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Publica a proposito: dice si la API esta viva y si llega a la base de datos."
+      }
+    },
+    {
+      "name": "02 - Listar SIN llave (debe dar 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Demuestra la restriccion de acceso: sin X-API-Key no se puede hacer nada."
+      }
+    },
+    {
+      "name": "03 - Listar socios (con llave)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 - Listar filtrando por tipo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios?tipo=Aseguradora",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "Aseguradora"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 - Tipos de socio permitidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/tipos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "tipos"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 - Crear socio valido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"socioId\", pm.response.json().socioId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Postman S.A.\",\n  \"tipo\": \"Aseguradora\",\n  \"cedulaJuridica\": \"3-101-900100\",\n  \"correo\": \"demo.postman@example.com\",\n  \"telefono\": \"2222-3333\",\n  \"porcentaje\": 7.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Guarda el socioId en una variable para usarlo en las siguientes. Si lo corres dos veces seguidas, la segunda da 409 (cedula repetida)."
+      }
+    },
+    {
+      "name": "07 - Crear con datos invalidos (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 422\", function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"ab\",\n  \"tipo\": \"Tienda\",\n  \"cedulaJuridica\": \"123\",\n  \"correo\": \"mal\",\n  \"telefono\": \"1\",\n  \"porcentaje\": 150\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Restricciones de datos: nombre corto, tipo fuera de la lista, cedula, correo, telefono y porcentaje invalidos."
+      }
+    },
+    {
+      "name": "08 - Crear repetido (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Postman S.A.\",\n  \"tipo\": \"Aseguradora\",\n  \"cedulaJuridica\": \"3-101-900100\",\n  \"correo\": \"demo.postman@example.com\",\n  \"telefono\": \"2222-3333\",\n  \"porcentaje\": 7.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Restriccion de unicos: la cedula juridica y el correo no se pueden repetir."
+      }
+    },
+    {
+      "name": "09 - Ver un socio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/{{socioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "{{socioId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 - Editar socio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/{{socioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "{{socioId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Postman EDITADA S.A.\",\n  \"tipo\": \"Aseguradora\",\n  \"cedulaJuridica\": \"3-101-900100\",\n  \"correo\": \"demo.postman@example.com\",\n  \"telefono\": \"2222-3333\",\n  \"porcentaje\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11 - Eliminar socio ACTIVO (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/{{socioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "{{socioId}}"
+          ]
+        },
+        "description": "Restriccion de negocio: un socio activo no se puede eliminar."
+      }
+    },
+    {
+      "name": "12 - Desactivar socio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/{{socioId}}/estado",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "{{socioId}}",
+            "estado"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"Inactivo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13 - Eliminar socio inactivo (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Modificado-Por",
+            "value": "postman@autostyle.test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/{{socioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "{{socioId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 - Ver el socio eliminado (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/socios/{{socioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "socios",
+            "{{socioId}}"
+          ]
+        }
+      }
+    }
+  ]
+}

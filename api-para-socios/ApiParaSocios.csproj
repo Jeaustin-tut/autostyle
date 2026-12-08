@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Si en tu PC solo esta instalado un .NET mas nuevo (9, 10...), igual corre. -->
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AutoStyle.ApiSocios</RootNamespace>
+    <AssemblyName>ApiParaSocios</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Driver oficial de SQL Server para .NET (se baja solo la primera vez, con "dotnet run"). -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+  </ItemGroup>
+
+</Project>

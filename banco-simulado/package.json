@@ -1,0 +1,12 @@
+{
+  "name": "banco-simulado",
+  "version": "1.0.0",
+  "description": "Banco simulado para la pasarela de pagos de AutoStyle (tarjeta y SINPE Movil). Sin dependencias.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

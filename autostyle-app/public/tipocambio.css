@@ -1,0 +1,48 @@
+/* ==========================================================
+   Tipo de cambio del dolar dentro del carrito (#tipoCambio).
+   Usa los colores de style.css (variables en :root).
+   ========================================================== */
+
+.tipo-cambio {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio, 10px);
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+.tipo-cambio__titulo { font-size: .85rem; font-weight: 600; margin-bottom: 10px; }
+.tipo-cambio__titulo i { color: var(--color-primario-texto); margin-right: 6px; }
+
+.tipo-cambio__valores { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 8px; }
+.tipo-cambio__valores > div {
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.tipo-cambio__valores span { display: block; color: var(--color-texto-suave); font-size: .72rem; margin-bottom: 2px; }
+.tipo-cambio__valores strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+.tipo-cambio__fecha { color: var(--color-texto-suave); font-size: .75rem; margin-bottom: 8px; }
+.tipo-cambio__aviso {
+  font-size: .75rem;
+  color: var(--color-aviso);
+  background: rgba(224, 165, 38, 0.1);
+  border: 1px solid rgba(224, 165, 38, 0.35);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+
+.tipo-cambio__usd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid var(--color-borde);
+  padding-top: 10px;
+  font-size: .85rem;
+  color: var(--color-texto-suave);
+}
+.tipo-cambio__usd strong { color: var(--color-texto); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.tipo-cambio__nota { display: block; color: var(--color-texto-suave); font-size: .75rem; margin-top: 6px; }

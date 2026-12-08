@@ -1,0 +1,169 @@
+/* ==========================================================
+   Calidez e inclusion: foco visible, modo claro, letra grande,
+   menos movimiento y avisos amables. Se carga despues de style.css.
+   ========================================================== */
+
+/* Colores nuevos: los de texto sobre fondo oscuro cumplen contraste AA (4.5:1). */
+:root {
+  --color-primario-texto: #ff5a66; /* rojo para TEXTO (el original no llegaba a 4.5:1 sobre las tarjetas) */
+  --color-primario-fondo: #c92b38; /* rojo para BOTONES con letra blanca (5.4:1) */
+  --color-exito-texto: #3fcf82;
+  --color-aviso: #e0a526;
+  --color-barra: rgba(13, 13, 13, 0.97);
+  --color-degradado: #241012;
+  --color-foco: #ffd166;
+}
+
+/* Modo claro (lo elige la persona en el boton de accesibilidad del encabezado). */
+:root[data-tema="claro"] {
+  --color-fondo: #f6f6f3;
+  --color-fondo-alterno: #ececE8;
+  --color-tarjeta: #ffffff;
+  --color-texto: #1a1a1a;
+  --color-texto-suave: #4a4a4a;
+  --color-primario: #c92b38;
+  --color-borde: #cfcfca;
+  --color-primario-texto: #b3202d;
+  --color-primario-fondo: #c92b38;
+  --color-exito-texto: #1b7a4b;
+  --color-aviso: #8a5a00;
+  --color-barra: rgba(255, 255, 255, 0.97);
+  --color-degradado: #fbe7e8;
+  --color-foco: #0b57d0;
+}
+
+/* Letra grande: todo el sitio usa rem, asi que todo crece junto. */
+:root[data-letra="grande"] { font-size: 118%; }
+
+/* ---------- saltar al contenido (teclado y lectores de pantalla) ---------- */
+.saltar {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 400;
+  background: var(--color-primario-fondo);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radio);
+  font-weight: 600;
+  transition: top .15s ease;
+}
+.saltar:focus { top: calc(env(safe-area-inset-top) + 8px); }
+
+/* ---------- foco visible para quien navega con teclado ---------- */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+[tabindex="-1"]:focus { outline: none; } /* titulos a los que se mueve el foco al cambiar de pantalla */
+
+/* ---------- margen lateral: el texto ya no queda pegado al borde de la pantalla ---------- */
+.pantalla__interior.contenedor {
+  padding-left: clamp(16px, 4vw, 32px);
+  padding-right: clamp(16px, 4vw, 32px);
+}
+
+/* ---------- zonas tactiles comodas (minimo 44 px) ---------- */
+.header__cuenta, .header__logo, .btn-volver, .tab-inferior__item { min-height: 44px; }
+.header__cuenta { min-width: 44px; }
+
+/* ---------- saludo de bienvenida ---------- */
+.hero__saludo {
+  color: var(--color-primario-texto);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* ---------- panel de accesibilidad ---------- */
+.accesibilidad__panel {
+  position: absolute;
+  top: calc(var(--alto-header) + 8px);
+  right: clamp(16px, 4vw, 32px);
+  width: min(340px, calc(100vw - 32px));
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 16px;
+  z-index: 300;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+}
+.accesibilidad__titulo { font-weight: 700; margin-bottom: 4px; }
+.accesibilidad__ayuda { color: var(--color-texto-suave); font-size: .85rem; margin-bottom: 10px; }
+.accesibilidad__fila {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 10px 12px;
+  margin-top: 8px;
+  min-height: 52px;
+  cursor: pointer;
+  color: var(--color-texto);
+}
+.accesibilidad__fila small { display: block; color: var(--color-texto-suave); font-size: .78rem; font-weight: 400; }
+.accesibilidad__fila[aria-checked="true"] { border-color: var(--color-primario); }
+.accesibilidad__interruptor {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radio-pill);
+  background: var(--color-borde);
+  transition: background .2s;
+}
+.accesibilidad__interruptor::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  transition: left .2s;
+}
+.accesibilidad__fila[aria-checked="true"] .accesibilidad__interruptor { background: var(--color-primario-fondo); }
+.accesibilidad__fila[aria-checked="true"] .accesibilidad__interruptor::after { left: 23px; }
+
+/* ---------- aviso amable de conexion ---------- */
+.aviso-red {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--alto-tab-inferior) + 16px + env(safe-area-inset-bottom));
+  width: min(92vw, 420px);
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-aviso);
+  border-radius: var(--radio);
+  padding: 12px 16px;
+  font-size: .9rem;
+  z-index: 350;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+.aviso-red--ok { border-left-color: var(--color-exito-texto); }
+
+/* ---------- menos movimiento (sistema o boton de accesibilidad) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-movimiento="reducido"] *,
+:root[data-movimiento="reducido"] *::before,
+:root[data-movimiento="reducido"] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}

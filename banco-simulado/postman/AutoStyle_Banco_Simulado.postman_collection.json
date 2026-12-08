@@ -1,0 +1,852 @@
+{
+  "info": {
+    "name": "AutoStyle - Banco simulado (tarjeta y SINPE Móvil)",
+    "description": "El banco al que AutoStyle le manda los pagos. Corre con: cd banco-simulado ; node server.js  (puerto 4000).\n\nTarjetas: VISA empieza con 4 (16 dígitos), MASTERCARD con 5 (16), AMERICAN EXPRESS con 3 (15; CVV de 4).\nResultado simulado por el final del número/teléfono: 0000 = rechazado, 0001 = fondos insuficientes, otro = aprobado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "apiKey",
+      "value": "autostyle-comercio-demo-2026"
+    },
+    {
+      "key": "referencia",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Salud del banco (sin llave)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/salud",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "salud"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "pm.test('estado ok', () => pm.expect(pm.response.json().estado).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Tarjeta VISA aprobada",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "description": "VISA: empieza con 4 y tiene 16 dígitos. CVV de 3.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"4242 4242 4242 4242\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"123\",\n  \"monto\": 25000,\n  \"descripcion\": \"Pedido AS-DEMO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('aprobado, marca VISA y últimos 4', () => { pm.expect(d.aprobado).to.eql(true); pm.expect(d.marca).to.eql('VISA'); pm.expect(d.ultimos4).to.eql('4242'); });",
+              "pm.test('trae referencia BNK-', () => pm.expect(d.referencia).to.match(/^BNK-/));",
+              "pm.test('NO repite el número ni el CVV', () => { const t = pm.response.text(); pm.expect(t).to.not.include('4242424242424242'); pm.expect(t).to.not.include('4242 4242'); });",
+              "pm.collectionVariables.set('referencia', d.referencia);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Tarjeta MASTERCARD aprobada",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "description": "MASTERCARD: empieza con 5 y tiene 16 dígitos. CVV de 3.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"5555555555554444\",\n  \"vencimiento\": \"08/29\",\n  \"cvv\": \"321\",\n  \"monto\": 8000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "pm.test('marca MASTERCARD', () => pm.expect(pm.response.json().marca).to.eql('MASTERCARD'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Tarjeta AMERICAN EXPRESS aprobada",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "description": "AMEX: empieza con 3 y tiene 15 dígitos. CVV de 4.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"378282246310005\",\n  \"vencimiento\": \"03/31\",\n  \"cvv\": \"1234\",\n  \"monto\": 45000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "pm.test('marca AMERICAN EXPRESS', () => pm.expect(pm.response.json().marca).to.eql('AMERICAN EXPRESS'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Tarjeta rechazada por el banco (termina en 0000)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"4000000000000000\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"123\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 402', () => pm.response.to.have.status(402));",
+              "const d = pm.response.json();",
+              "pm.test('rechazada', () => { pm.expect(d.aprobado).to.eql(false); pm.expect(d.codigo).to.eql('TARJETA_RECHAZADA'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Fondos insuficientes (termina en 0001)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"4000000000000001\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"123\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 402', () => pm.response.to.have.status(402));",
+              "pm.test('fondos insuficientes', () => pm.expect(pm.response.json().codigo).to.eql('FONDOS_INSUFICIENTES'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Prefijo no aceptado (empieza con 6)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"6011111111111117\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"123\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400', () => pm.response.to.have.status(400));",
+              "pm.test('error en numero', () => pm.expect(pm.response.json().campos.numero).to.include('Solo se aceptan'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 VISA con 15 dígitos (largo incorrecto)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"424242424242424\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"123\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400', () => pm.response.to.have.status(400));",
+              "pm.test('VISA tiene 16', () => pm.expect(pm.response.json().campos.numero).to.include('16'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 AMEX con 16 dígitos (largo incorrecto)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"3782822463100051\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"1234\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400', () => pm.response.to.have.status(400));",
+              "pm.test('AMEX tiene 15', () => pm.expect(pm.response.json().campos.numero).to.include('15'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Tarjeta vencida",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"4242424242424242\",\n  \"vencimiento\": \"01/20\",\n  \"cvv\": \"123\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400', () => pm.response.to.have.status(400));",
+              "pm.test('vencida', () => pm.expect(pm.response.json().campos.vencimiento).to.include('vencida'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 CVV incorrecto (VISA con 4 dígitos)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"4242424242424242\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"1234\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400', () => pm.response.to.have.status(400));",
+              "pm.test('CVV de 3', () => pm.expect(pm.response.json().campos.cvv).to.include('3 dígitos'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Sin llave del comercio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/tarjeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "tarjeta"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"4242424242424242\",\n  \"vencimiento\": \"12/30\",\n  \"cvv\": \"123\",\n  \"monto\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 SINPE Móvil aprobado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/sinpe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "sinpe"
+          ]
+        },
+        "description": "Recibe el teléfono de quien paga (8 dígitos).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefono\": \"8888-1234\",\n  \"monto\": 15000,\n  \"descripcion\": \"Pedido AS-DEMO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('aprobado con referencia SNP-', () => { pm.expect(d.aprobado).to.eql(true); pm.expect(d.referencia).to.match(/^SNP-/); pm.expect(d.ultimos4).to.eql('1234'); });",
+              "pm.test('NO repite el teléfono completo', () => pm.expect(pm.response.text()).to.not.include('88881234'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 SINPE Móvil con +506",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/sinpe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "sinpe"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefono\": \"+506 7000-5555\",\n  \"monto\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "pm.test('normaliza el teléfono', () => pm.expect(pm.response.json().ultimos4).to.eql('5555'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 SINPE sin SINPE afiliado (termina en 0000)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/sinpe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "sinpe"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefono\": \"88880000\",\n  \"monto\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 402', () => pm.response.to.have.status(402));",
+              "pm.test('no afiliado', () => pm.expect(pm.response.json().codigo).to.eql('SINPE_NO_AFILIADO'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 SINPE fondos insuficientes (termina en 0001)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/sinpe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "sinpe"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefono\": \"88880001\",\n  \"monto\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 402', () => pm.response.to.have.status(402));",
+              "pm.test('fondos', () => pm.expect(pm.response.json().codigo).to.eql('FONDOS_INSUFICIENTES'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 SINPE con teléfono inválido (7 dígitos)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/sinpe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "sinpe"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefono\": \"8888123\",\n  \"monto\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400', () => pm.response.to.have.status(400));",
+              "pm.test('error en telefono', () => pm.expect(pm.response.json().campos.telefono).to.include('8 dígitos'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Consultar una transacción por referencia",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/{{referencia}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "{{referencia}}"
+          ]
+        },
+        "description": "Usa la referencia guardada por la petición 02. Corre la 02 antes."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('es la VISA aprobada, enmascarada', () => { pm.expect(d.estado).to.eql('Aprobado'); pm.expect(d.ultimos4).to.eql('4242'); pm.expect(pm.response.text()).to.not.include('4242424242424242'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Referencia que no existe",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/pagos/BNK-NOEXISTE",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pagos",
+            "BNK-NOEXISTE"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

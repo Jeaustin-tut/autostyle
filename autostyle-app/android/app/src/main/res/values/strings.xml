@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AutoStyle Detailing</string>
+    <string name="title_activity_main">AutoStyle Detailing</string>
+    <string name="package_name">com.autostyle.app</string>
+    <string name="custom_url_scheme">com.autostyle.app</string>
+</resources>

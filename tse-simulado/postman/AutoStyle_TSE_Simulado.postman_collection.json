@@ -1,0 +1,617 @@
+{
+  "info": {
+    "name": "AutoStyle - TSE Simulado",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API simulada del Tribunal Supremo de Elecciones (consulta de nombre y apellidos por cédula/DIMEX). Datos ficticios."
+  },
+  "item": [
+    {
+      "name": "1. Directo al TSE (puerto 4100)",
+      "item": [
+        {
+          "name": "Salud del TSE (sin llave)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{tse_url}}/salud",
+            "description": "Si dice \"sin conexión\" (503), revisa el .env de tse-simulado y que hayas corrido crear_tse_simulado.sql."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"base conectada\", () => pm.expect(pm.response.json().baseDeDatos).to.eql(\"conectada\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nacional encontrado (cédula 101110111)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "Acepta la cédula con o sin guiones.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"1-0111-0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().persona;",
+                  "pm.test(\"nombre y apellidos\", () => { pm.expect(p.nombre).to.eql(\"María Fernanda\"); pm.expect(p.primerApellido).to.eql(\"Rojas\"); pm.expect(p.segundoApellido).to.eql(\"Vargas\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nacional sin segundo apellido (502550255)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"502550255\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"segundoApellido es null\", () => pm.expect(pm.response.json().persona.segundoApellido).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Extranjero encontrado (DIMEX 155800000101)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"extranjero\",\n  \"identificacion\": \"155800000101\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Camila Ortega Rincón\", () => pm.expect(pm.response.json().persona.nombreCompleto).to.eql(\"Camila Ortega Rincón\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Extranjero con DIMEX de 11 dígitos (15580000606)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"extranjero\",\n  \"identificacion\": \"15580000606\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Thomas Miller Brown\", () => pm.expect(pm.response.json().persona.nombreCompleto).to.eql(\"Thomas Miller Brown\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No existe -> 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"encontrada = false\", () => pm.expect(pm.response.json().encontrada).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tipo inválido -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"marciano\",\n  \"identificacion\": \"101110111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error en tipo\", () => pm.expect(pm.response.json().campos.tipo).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cédula con largo malo -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"explica los 9 dígitos\", () => pm.expect(pm.response.json().campos.identificacion).to.include(\"9 dígitos\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cédula de nacional marcada como extranjero -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{tse_api_key}}"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"extranjero\",\n  \"identificacion\": \"101110111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"explica el DIMEX\", () => pm.expect(pm.response.json().campos.identificacion).to.include(\"DIMEX\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin llave -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"101110111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Llave incorrecta -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "llave-falsa"
+              }
+            ],
+            "url": "{{tse_url}}/api/personas/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"101110111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. A través de AutoStyle (puerto 3000)",
+      "item": [
+        {
+          "name": "Nacional encontrado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/tse/consultar",
+            "description": "AutoStyle (puerto 3000) le pregunta al TSE (puerto 4100). Esta es la ruta que usa el formulario Crear cuenta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"101110111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json();",
+                  "pm.test(\"solo nombre y apellidos hacia el navegador\", () => { pm.expect(c.nombreCompleto).to.eql(\"María Fernanda Rojas Vargas\"); pm.expect(c).to.not.have.property(\"fechaNacimiento\"); pm.expect(c).to.not.have.property(\"identificacion\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Extranjero encontrado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/tse/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"extranjero\",\n  \"identificacion\": \"155800000202\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Mateo Fernández Lugo\", () => pm.expect(pm.response.json().nombreCompleto).to.eql(\"Mateo Fernández Lugo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No existe -> 404 (el formulario deja escribir el nombre)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/tse/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Datos inválidos -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/tse/consultar",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apaga el TSE y repite -> 503 (prueba manual)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/tse/consultar",
+            "description": "Detén la ventana de tse-simulado (Ctrl+C) y envía esta petición: AutoStyle debe responder 503 con el mensaje \"escribe tu nombre manualmente\". Vuelve a arrancar el TSE después.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"nacional\",\n  \"identificacion\": \"101110111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"503 si el TSE está apagado (si está encendido, 200 es normal)\", () => pm.expect([200, 503]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "tse_url",
+      "value": "http://localhost:4100"
+    },
+    {
+      "key": "autostyle_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "tse_api_key",
+      "value": "autostyle-tse-demo-2026"
+    }
+  ]
+}

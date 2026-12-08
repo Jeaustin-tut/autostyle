@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "AutoStyle - Tipo de cambio (BCCR)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Tipo de cambio del dólar (compra 317, venta 318) del web service del Banco Central de Costa Rica.\n\nCarpeta 1: AutoStyle (puerto 3000) -> lo que usa el carrito.\nCarpeta 2: directo al BCCR (API SDDE, token Bearer) -> para comprobar que tu token funciona. Pon tu token en la variable de la colección bccr_token."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const fmt = (d) => d.getFullYear() + \"/\" + String(d.getMonth() + 1).padStart(2, \"0\") + \"/\" + String(d.getDate()).padStart(2, \"0\");",
+          "const hoy = new Date(); const hace7 = new Date(hoy.getTime() - 7 * 24 * 60 * 60 * 1000);",
+          "pm.collectionVariables.set(\"fecha_final\", fmt(hoy)); pm.collectionVariables.set(\"fecha_inicio\", fmt(hace7));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. A través de AutoStyle (puerto 3000)",
+      "item": [
+        {
+          "name": "Tipo de cambio actual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{autostyle_url}}/api/tipo-cambio",
+            "description": "origen = \"bccr\" (dato real), \"guardado\" (el BCCR no respondió, último valor real) o \"referencia\" (todavía sin consulta real)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"compra y venta son números positivos\", () => { pm.expect(d.compra).to.be.above(0); pm.expect(d.venta).to.be.above(0); });",
+                  "pm.test(\"origen válido\", () => pm.expect([\"bccr\", \"guardado\", \"referencia\"]).to.include(d.origen));",
+                  "pm.test(\"fecha en formato YYYY-MM-DD\", () => pm.expect(d.fecha).to.match(/^\\d{4}-\\d{2}-\\d{2}$/));",
+                  "console.log(\"origen:\", d.origen, \"| compra:\", d.compra, \"| venta:\", d.venta);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Directo al BCCR (comprueba tu token)",
+      "item": [
+        {
+          "name": "Tipo de cambio de COMPRA (317)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bccr_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{bccr_url}}/api/Bccr.GE.SDDE.Publico.Indicadores.API/indicadoresEconomicos/317/series?fechaInicio={{fecha_inicio}}&fechaFin={{fecha_final}}&idioma=ES",
+            "description": "Si responde 200 con datos, tu token sirve. Si responde 401, está mal copiado o vencido."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (si es 401, el token está mal o vencido)\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"trae la serie con fecha y valor\", () => { const t = pm.response.text(); pm.expect(t).to.include(\"fecha\"); pm.expect(t).to.match(/valor/i); });",
+                  "console.log(pm.response.text().slice(0, 400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tipo de cambio de VENTA (318)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bccr_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{bccr_url}}/api/Bccr.GE.SDDE.Publico.Indicadores.API/indicadoresEconomicos/318/series?fechaInicio={{fecha_inicio}}&fechaFin={{fecha_final}}&idioma=ES",
+            "description": "Igual que la anterior, pero el indicador de venta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (si es 401, el token está mal o vencido)\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"trae la serie con fecha y valor\", () => { const t = pm.response.text(); pm.expect(t).to.include(\"fecha\"); pm.expect(t).to.match(/valor/i); });",
+                  "console.log(pm.response.text().slice(0, 400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "autostyle_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "bccr_url",
+      "value": "https://apim.bccr.fi.cr/SDDE"
+    },
+    {
+      "key": "bccr_token",
+      "value": "PON_AQUI_TU_TOKEN"
+    },
+    {
+      "key": "fecha_inicio",
+      "value": ""
+    },
+    {
+      "key": "fecha_final",
+      "value": ""
+    }
+  ]
+}

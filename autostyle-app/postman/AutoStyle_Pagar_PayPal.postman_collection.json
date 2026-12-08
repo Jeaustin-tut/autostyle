@@ -1,0 +1,274 @@
+{
+  "info": {
+    "name": "AutoStyle - Pagar con PayPal",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Pago con PayPal (Sandbox).\n\nCarpeta 1: AutoStyle (puerto 3000) -> lo que usa el botón 'Pagar con PayPal'.\nCarpeta 2: directo a PayPal Sandbox -> para comprobar que tu Client ID / Secret funcionan (no cobra nada).\n\nVariables de la colección: autostyle_url, codigo_pedido (una cotización en estado 'Servicio hecho'), paypal_api, paypal_client_id, paypal_client_secret.\n\nOJO: el pago completo (aprobar en PayPal y volver) necesita un navegador; aquí se prueba la parte del servidor. No pegues tus credenciales en ningún lugar público: déjalas solo en tu Postman."
+  },
+  "variable": [
+    {
+      "key": "autostyle_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "codigo_pedido",
+      "value": "AS-DEMO1"
+    },
+    {
+      "key": "paypal_api",
+      "value": "https://api-m.sandbox.paypal.com"
+    },
+    {
+      "key": "paypal_client_id",
+      "value": ""
+    },
+    {
+      "key": "paypal_client_secret",
+      "value": ""
+    },
+    {
+      "key": "paypal_ref",
+      "value": ""
+    },
+    {
+      "key": "paypal_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. A través de AutoStyle (puerto 3000)",
+      "item": [
+        {
+          "name": "Iniciar pago con PayPal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/pagos/paypal/iniciar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo_pedido}}\"\n}"
+            },
+            "description": "Crea la orden en PayPal y devuelve urlPayPal (a donde el navegador debe ir). El monto en dólares lo calcula el servidor con el tipo de cambio de venta del BCCR. Abre urlPayPal en el navegador con una cuenta compradora Sandbox para completar el pago."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"devuelve el enlace de PayPal\", () => pm.expect(d.urlPayPal).to.match(/^https:\\/\\/|^http:\\/\\/localhost/));",
+                  "pm.test(\"referencia de 32 hex\", () => pm.expect(d.referencia).to.match(/^[a-f0-9]{32}$/));",
+                  "pm.test(\"monto en colones y dólares\", () => { pm.expect(d.montoColones).to.be.above(0); pm.expect(d.montoUsd).to.be.above(0); pm.expect(d.tipoCambio).to.be.above(0); });",
+                  "pm.collectionVariables.set(\"paypal_ref\", d.referencia);",
+                  "console.log(\"Abre en el navegador:\", d.urlPayPal);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estado del intento de pago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{autostyle_url}}/api/pagos/paypal/estado?ref={{paypal_ref}}",
+            "description": "Estado verdadero guardado por el servidor: Creada (esperando al cliente), Aprobada, Cancelada o Fallida. Ejecútalo después de 'Iniciar pago'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"estado válido\", () => pm.expect([\"Creada\",\"Aprobada\",\"Cancelada\",\"Fallida\"]).to.include(d.estado));",
+                  "console.log(\"estado:\", d.estado);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sin código -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{autostyle_url}}/api/pagos/paypal/iniciar",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estado con referencia inválida -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{autostyle_url}}/api/pagos/paypal/estado?ref=../../etc/passwd"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retorno con referencia inválida -> redirige al sitio sin cobrar",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{autostyle_url}}/api/pagos/paypal/retorno?ref=http://evil.com"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "const loc = pm.response.headers.get(\"Location\");",
+                  "pm.test(\"redirige solo dentro del sitio\", () => pm.expect(loc).to.match(/^\\/\\?paypal=/));",
+                  "pm.test(\"no menciona otro sitio\", () => pm.expect(loc).to.not.include(\"evil\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Directo a PayPal Sandbox (comprueba tus credenciales)",
+      "item": [
+        {
+          "name": "Obtener token de acceso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{paypal_client_id}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{paypal_client_secret}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{paypal_api}}/v1/oauth2/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                }
+              ]
+            },
+            "description": "Si responde 200, tu Client ID y Secret son correctos. Si da 401: están mal o son de otro modo (Sandbox vs Live)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (credenciales correctas)\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"trae access_token\", () => pm.expect(d.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"paypal_token\", d.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear orden de prueba (US$1.00, no cobra)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{paypal_token}}"
+              },
+              {
+                "key": "PayPal-Request-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{paypal_api}}/v2/checkout/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intent\": \"CAPTURE\",\n  \"purchase_units\": [{ \"amount\": { \"currency_code\": \"USD\", \"value\": \"1.00\" } }],\n  \"payment_source\": { \"paypal\": { \"experience_context\": { \"return_url\": \"http://localhost:3000/\", \"cancel_url\": \"http://localhost:3000/\", \"user_action\": \"PAY_NOW\", \"shipping_preference\": \"NO_SHIPPING\" } } }\n}"
+            },
+            "description": "Solo crea la orden: no se cobra nada hasta que alguien la apruebe y se capture."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200/201\", () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"trae enlace payer-action\", () => pm.expect((d.links||[]).some(l => l.rel === \"payer-action\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

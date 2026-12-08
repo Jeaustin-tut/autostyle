@@ -1,0 +1,136 @@
+/* ==========================================================
+   Pasarela de pagos (pantalla #pantalla-pago). Usa los mismos
+   colores y radios de style.css (variables en :root).
+   ========================================================== */
+
+.pedido-card__pagar { margin-top: 14px; }
+
+/* En style.css, .pantalla__interior deja sin margen lateral a .contenedor; esta pantalla se lo pone
+   para que el texto no quede pegado al borde del telefono (el resto del sitio queda como estaba). */
+#pantalla-pago .pantalla__interior { padding-left: clamp(16px, 4vw, 32px); padding-right: clamp(16px, 4vw, 32px); }
+
+/* ---------- resumen del pedido ---------- */
+.pago__resumen {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.pago__resumen-etiqueta { display: block; color: var(--color-texto-suave); font-size: .75rem; margin-bottom: 2px; }
+.pago__resumen strong { font-size: 1.05rem; letter-spacing: .02em; }
+.pago__resumen-total { text-align: right; }
+.pago__resumen-total strong { color: var(--color-primario-texto); font-size: 1.4rem; }
+
+/* ---------- pestañas Tarjeta / SINPE Movil ---------- */
+.pago__metodos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.pago__metodo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 10px 6px;
+  white-space: nowrap;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  color: var(--color-texto-suave);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: .82rem;
+  cursor: pointer;
+}
+.pago__metodo:hover { border-color: var(--color-primario); }
+.pago__metodo--activo {
+  border-color: var(--color-primario);
+  color: var(--color-texto);
+  background: rgba(230, 57, 70, 0.12);
+}
+.pago__metodo--activo i { color: var(--color-primario-texto); }
+
+/* ---------- formularios ---------- */
+.pago__panel { max-width: 460px; }
+/* minmax(0, 1fr) + min-width: 0: sin esto, el ancho "natural" del input empuja la 2da columna fuera de la pantalla. */
+.pago__fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pago__fila .campo { min-width: 0; }
+.pago__fila .campo input { width: 100%; min-width: 0; }
+.pago__nota { color: var(--color-texto-suave); font-size: .78rem; margin-bottom: 10px; }
+.pago__nota i { color: var(--color-primario-texto); margin-right: 4px; }
+
+.pago__marca { float: right; font-size: .75rem; font-weight: 700; letter-spacing: .04em; }
+.pago__marca--ok { color: var(--color-exito-texto); }
+.pago__marca--mala { color: var(--color-primario-texto); }
+
+#pagoNumero { letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+
+.pago__sinpe-info {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--color-tarjeta);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  color: var(--color-texto-suave);
+  font-size: .85rem;
+}
+.pago__sinpe-info i { color: var(--color-primario-texto); font-size: 1.3rem; margin-top: 2px; }
+.pago__sinpe-info strong { color: var(--color-texto); }
+
+/* ---------- PayPal ---------- */
+.pago__paypal-info {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--color-tarjeta);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  color: var(--color-texto-suave);
+  font-size: .85rem;
+}
+.pago__paypal-info i { color: #0070e0; font-size: 1.4rem; margin-top: 2px; }
+.pago__paypal-info strong { color: var(--color-texto); }
+
+.pago__conversion {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 4px 16px;
+  margin-bottom: 12px;
+}
+.pago__conversion div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: .85rem; border-bottom: 1px solid var(--color-borde); }
+.pago__conversion div:last-child { border-bottom: 0; }
+.pago__conversion dt { color: var(--color-texto-suave); }
+.pago__conversion dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pago__conversion-total dd { color: var(--color-primario-texto); font-size: 1rem; }
+
+/* ---------- resultado (aprobado / rechazado) ---------- */
+.pago__resultado { margin: 0 auto; }
+.pago__resultado--rechazado i { color: var(--color-primario-texto); }
+.pago__comprobante {
+  text-align: left;
+  border-top: 1px solid var(--color-borde);
+  margin: 0 0 20px;
+  padding-top: 12px;
+}
+.pago__comprobante div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: .85rem; }
+.pago__comprobante dt { color: var(--color-texto-suave); }
+.pago__comprobante dd { font-weight: 600; text-align: right; word-break: break-all; }
+
+@media (max-width: 380px) {
+  .pago__fila { grid-template-columns: 1fr; gap: 0; }
+  .pago__metodo i { display: none; } /* en pantallas muy angostas, solo el texto de la pestaña */
+}

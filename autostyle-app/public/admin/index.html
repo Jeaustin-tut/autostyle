@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoStyle Detailing - Panel del dueño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin/style.css">
+</head>
+<body class="admin-body">
+
+  <!-- ============== PANEL ============== -->
+  <section id="appPanel" class="admin-panel oculto">
+    <header class="admin-header">
+      <button id="adminNavToggle" class="admin-header__hamburguesa" aria-label="Abrir menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="admin-header__marca"><i class="fa-solid fa-car-side"></i> AutoStyle<span> · Panel</span></div>
+      <div class="admin-header__usuario">
+        <span id="adminCorreoUsuario"></span>
+        <button id="btnSalir" class="btn btn--texto"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+      </div>
+    </header>
+
+    <div class="admin-cuerpo">
+      <nav id="adminNav" class="admin-nav">
+        <button class="admin-nav__item admin-nav__item--activo" data-vista="servicios"><i class="fa-solid fa-soap"></i> Servicios</button>
+        <button class="admin-nav__item" data-vista="cotizaciones"><i class="fa-solid fa-comment-dollar"></i> Cotizaciones</button>
+        <button class="admin-nav__item" data-vista="pedidos"><i class="fa-solid fa-cart-shopping"></i> Pedidos</button>
+        <button class="admin-nav__item" data-vista="secciones"><i class="fa-solid fa-bars-progress"></i> Secciones del menú</button>
+        <button class="admin-nav__item" data-vista="clientes"><i class="fa-solid fa-user"></i> Clientes</button>
+        <button class="admin-nav__item" data-vista="vehiculos"><i class="fa-solid fa-car"></i> Vehículos</button>
+        <button class="admin-nav__item" data-vista="empleados"><i class="fa-solid fa-id-badge"></i> Empleados</button>
+        <button class="admin-nav__item" data-vista="citas"><i class="fa-solid fa-calendar-check"></i> Citas</button>
+        <button class="admin-nav__item" data-vista="facturas"><i class="fa-solid fa-file-invoice-dollar"></i> Facturas</button>
+        <button class="admin-nav__item" data-vista="socios"><i class="fa-solid fa-handshake"></i> Socios</button>
+        <button class="admin-nav__item" data-vista="bitacora"><i class="fa-solid fa-clipboard-list"></i> Bitácora</button>
+        <button class="admin-nav__item" data-vista="seguridad"><i class="fa-solid fa-shield-halved"></i> Seguridad</button>
+      </nav>
+
+      <!-- fondo oscuro detras del menu cuando esta abierto en celular; tocarlo lo cierra -->
+      <div class="admin-nav__fondo" id="adminNavFondo"></div>
+
+      <main class="admin-main">
+
+        <!-- ===== SERVICIOS (H#13) ===== -->
+        <section class="vista vista--activa" id="vista-servicios">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-soap"></i> Servicios</h2>
+            <button class="btn btn--primario" data-abrir-form="servicios"><i class="fa-solid fa-plus"></i> Nuevo</button>
+          </div>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaServicios">
+              <thead><tr><th>Nombre</th><th>Precio</th><th>Duración</th><th>Activo</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form class="formulario oculto" id="formServicios" data-entidad="servicios">
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Nombre</span><input type="text" name="nombre" required><small class="campo-error" data-error-para="nombre"></small></label>
+            <label class="campo"><span>Descripción</span><textarea name="descripcion" rows="2"></textarea></label>
+            <label class="campo"><span>Precio (₡)</span><input type="number" step="0.01" min="0" name="precio" required><small class="campo-error" data-error-para="precio"></small></label>
+            <label class="campo"><span>Duración (minutos)</span><input type="number" min="1" name="duracionMinutos" required><small class="campo-error" data-error-para="duracionMinutos"></small></label>
+            <label class="campo campo--check"><input type="checkbox" name="activo" checked><span>Activo (visible en el sitio)</span></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== COTIZACIONES (H#15) ===== -->
+        <section class="vista" id="vista-cotizaciones">
+          <div class="vista-cabecera"><h2><i class="fa-solid fa-comment-dollar"></i> Cotizaciones recibidas</h2></div>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaCotizaciones">
+              <thead><tr><th>Fecha</th><th>Nombre</th><th>Teléfono</th><th>Servicio</th><th>Mensaje</th><th>Estado</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== PEDIDOS (H#22, H#23): cotizacion estilo carrito, armada
+             desde el cotizador del sitio publico (uno o varios vehiculos,
+             cada uno con sus servicios). El cliente ve este mismo estado
+             como "seguimiento", al estilo de un paquete en camino. ===== -->
+        <section class="vista" id="vista-pedidos">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-cart-shopping"></i> Pedidos (cotizador carrito)</h2>
+          </div>
+          <p class="vista-ayuda">Cambiar el estado aquí es lo que el cliente ve reflejado en su seguimiento ("En revisión" → "Reserva confirmada" → "Reserva realizada" → "Servicio hecho"), ademas de "Cancelada" y "Pagada".</p>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaPedidos">
+              <thead><tr><th>Fecha</th><th>Código</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="detalle-cita oculto" id="detallePedido">
+            <div class="vista-cabecera">
+              <h3>Pedido <span id="detallePedidoCodigo"></span></h3>
+              <button class="btn btn--texto" id="btnCerrarDetallePedido"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+            </div>
+            <p class="vista-ayuda" id="detallePedidoCliente"></p>
+            <p class="vista-ayuda" id="detallePedidoUbicacion"></p>
+            <ul class="lista-detalle" id="listaDetallePedido"></ul>
+            <p class="detalle-cita__subtotal">Total: <strong id="detallePedidoTotal">₡0</strong></p>
+          </div>
+        </section>
+
+        <!-- ===== SECCIONES (H#14) ===== -->
+        <section class="vista" id="vista-secciones">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-bars-progress"></i> Secciones del menú</h2>
+            <button class="btn btn--primario" data-abrir-form="secciones"><i class="fa-solid fa-plus"></i> Nueva</button>
+          </div>
+          <p class="vista-ayuda">Esto controla el menú del sitio público: el orden y si una sección se ve o no. El "slug" debe coincidir con el id de la pantalla en el sitio.</p>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaSecciones">
+              <thead><tr><th>Orden</th><th>Nombre</th><th>Slug</th><th>Visible</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form class="formulario oculto" id="formSecciones" data-entidad="secciones">
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Nombre</span><input type="text" name="nombre" required><small class="campo-error" data-error-para="nombre"></small></label>
+            <label class="campo"><span>Slug</span><input type="text" name="slug" placeholder="ej. sobre-nosotros" required><small class="campo-error" data-error-para="slug"></small></label>
+            <label class="campo"><span>Orden</span><input type="number" name="orden" min="0" value="0" required></label>
+            <label class="campo campo--check"><input type="checkbox" name="visible" checked><span>Visible en el menú</span></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== CLIENTES (H#16) ===== -->
+        <section class="vista" id="vista-clientes">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-user"></i> Clientes</h2>
+            <button class="btn btn--primario" data-abrir-form="clientes"><i class="fa-solid fa-plus"></i> Nuevo</button>
+          </div>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaClientes">
+              <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form class="formulario oculto" id="formClientes" data-entidad="clientes">
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Nombre</span><input type="text" name="nombre" required><small class="campo-error" data-error-para="nombre"></small></label>
+            <label class="campo"><span>Teléfono</span><input type="text" name="telefono" placeholder="8888-1234" required><small class="campo-error" data-error-para="telefono"></small></label>
+            <label class="campo"><span>Correo</span><input type="email" name="email"><small class="campo-error" data-error-para="email"></small></label>
+            <label class="campo"><span>Dirección</span><input type="text" name="direccion"></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== VEHICULOS (H#17) ===== -->
+        <section class="vista" id="vista-vehiculos">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-car"></i> Vehículos</h2>
+            <button class="btn btn--primario" data-abrir-form="vehiculos"><i class="fa-solid fa-plus"></i> Nuevo</button>
+          </div>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaVehiculos">
+              <thead><tr><th>Placa</th><th>Marca / Modelo</th><th>Año</th><th>Color</th><th>Cliente</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form class="formulario oculto" id="formVehiculos" data-entidad="vehiculos">
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Cliente</span><select name="clienteId" required></select><small class="campo-error" data-error-para="clienteId"></small></label>
+            <label class="campo"><span>Placa</span><input type="text" name="placa" required><small class="campo-error" data-error-para="placa"></small></label>
+            <label class="campo"><span>Marca</span><input type="text" name="marca" required><small class="campo-error" data-error-para="marca"></small></label>
+            <label class="campo"><span>Modelo</span><input type="text" name="modelo" required><small class="campo-error" data-error-para="modelo"></small></label>
+            <label class="campo"><span>Año</span><input type="number" name="anio" min="1950" max="2100"></label>
+            <label class="campo"><span>Color</span><input type="text" name="color"></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== EMPLEADOS (H#18) ===== -->
+        <section class="vista" id="vista-empleados">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-id-badge"></i> Empleados</h2>
+            <button class="btn btn--primario" data-abrir-form="empleados"><i class="fa-solid fa-plus"></i> Nuevo</button>
+          </div>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaEmpleados">
+              <thead><tr><th>Nombre</th><th>Puesto</th><th>Teléfono</th><th>Activo</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form class="formulario oculto" id="formEmpleados" data-entidad="empleados">
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Nombre</span><input type="text" name="nombre" required><small class="campo-error" data-error-para="nombre"></small></label>
+            <label class="campo"><span>Puesto</span><input type="text" name="puesto" placeholder="Detallador, Recepción..."></label>
+            <label class="campo"><span>Teléfono</span><input type="text" name="telefono"></label>
+            <label class="campo campo--check"><input type="checkbox" name="activo" checked><span>Activo</span></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== CITAS (H#18, H#19) ===== -->
+        <section class="vista" id="vista-citas">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-calendar-check"></i> Citas</h2>
+            <button class="btn btn--primario" data-abrir-form="citas"><i class="fa-solid fa-plus"></i> Nueva</button>
+          </div>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaCitas">
+              <thead><tr><th>Fecha y hora</th><th>Cliente</th><th>Vehículo</th><th>Empleado</th><th>Estado</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form class="formulario oculto" id="formCitas" data-entidad="citas">
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Cliente</span><select name="clienteId" id="citaClienteId" required></select><small class="campo-error" data-error-para="clienteId"></small></label>
+            <label class="campo"><span>Vehículo</span><select name="vehiculoId" id="citaVehiculoId" required></select><small class="campo-error" data-error-para="vehiculoId"></small></label>
+            <label class="campo"><span>Empleado</span><select name="empleadoId" required></select><small class="campo-error" data-error-para="empleadoId"></small></label>
+            <label class="campo"><span>Fecha y hora</span><input type="datetime-local" name="fechaHora" required><small class="campo-error" data-error-para="fechaHora"></small></label>
+            <label class="campo"><span>Notas</span><textarea name="notas" rows="2"></textarea></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+
+          <!-- Detalle de servicios de una cita (H#19) -->
+          <div class="detalle-cita oculto" id="detalleCita">
+            <div class="vista-cabecera">
+              <h3>Servicios de la cita #<span id="detalleCitaId"></span></h3>
+              <button class="btn btn--texto" id="btnCerrarDetalleCita"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+            </div>
+            <ul class="lista-detalle" id="listaDetalleCita"></ul>
+            <div class="detalle-cita__agregar">
+              <select id="detalleCitaServicio"></select>
+              <button class="btn btn--primario" id="btnAgregarServicioCita"><i class="fa-solid fa-plus"></i> Agregar servicio</button>
+            </div>
+            <p class="detalle-cita__subtotal">Subtotal: <strong id="detalleCitaSubtotal">₡0</strong></p>
+          </div>
+        </section>
+
+        <!-- ===== FACTURAS (H#20) ===== -->
+        <section class="vista" id="vista-facturas">
+          <div class="vista-cabecera"><h2><i class="fa-solid fa-file-invoice-dollar"></i> Facturas</h2></div>
+          <p class="vista-ayuda">Las facturas se generan desde una cita "Completada", en la pestaña de Citas.</p>
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaFacturas">
+              <thead><tr><th>Fecha</th><th>Cliente</th><th>Placa</th><th>Subtotal</th><th>IVA (13%)</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== BITACORA (H7): auditoria a nivel de base de datos, solo Dueño ===== -->
+        <section class="vista" id="vista-bitacora">
+          <div class="vista-cabecera"><h2><i class="fa-solid fa-clipboard-list"></i> Bitácora</h2></div>
+          <p class="vista-ayuda">Historial de seguridad (inicios de sesión, bloqueos, cambios de clave, Google Authenticator, cuentas del panel) y de negocio (quién creó, editó o eliminó qué, y cuándo). Esto lo llena la base de datos sola, nadie lo puede borrar ni editar desde aquí.</p>
+
+          <form class="formulario formulario--linea" id="formFiltrosBitacora">
+            <label class="campo"><span>Tabla</span>
+              <select name="tabla" id="bitacoraFiltroTabla"><option value="">Todas</option></select>
+            </label>
+            <label class="campo"><span>Acción</span>
+              <select name="accion" id="bitacoraFiltroAccion"><option value="">Todas</option></select>
+            </label>
+            <label class="campo"><span>Desde</span><input type="date" name="desde"></label>
+            <label class="campo"><span>Hasta</span><input type="date" name="hasta"></label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+              <button type="button" class="btn btn--texto" id="btnLimpiarFiltrosBitacora">Limpiar</button>
+            </div>
+          </form>
+
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaBitacora">
+              <thead><tr><th>Fecha</th><th>Tabla</th><th>Acción</th><th>Registro</th><th>Hecho por</th><th>Detalle</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="paginacion" id="paginacionBitacora">
+            <button type="button" class="btn btn--texto" id="btnBitacoraAnterior"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+            <span id="bitacoraPaginaTexto"></span>
+            <button type="button" class="btn btn--texto" id="btnBitacoraSiguiente">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </section>
+
+        <!-- ===== SOCIOS COMERCIALES (API en Python) ===== -->
+        <section class="vista" id="vista-socios">
+          <div class="vista-cabecera">
+            <h2><i class="fa-solid fa-handshake"></i> Socios comerciales</h2>
+            <button class="btn btn--primario" data-abrir-form="socios"><i class="fa-solid fa-plus"></i> Nuevo</button>
+          </div>
+          <p class="vista-ayuda">Empresas aliadas de AutoStyle (proveedores, aseguradoras, concesionarias, alquiler de autos y talleres). Esta sección habla con una API aparte hecha en Python. Un socio activo no se puede eliminar: primero desactívalo.</p>
+
+          <form class="formulario formulario--linea" id="formFiltrosSocios">
+            <label class="campo"><span>Buscar</span><input type="search" name="buscar" placeholder="Nombre, correo o cédula" maxlength="100"></label>
+            <label class="campo"><span>Tipo</span>
+              <select name="tipo" id="sociosFiltroTipo"><option value="">Todos</option></select>
+            </label>
+            <label class="campo"><span>Estado</span>
+              <select name="estado">
+                <option value="">Todos</option>
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </label>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+              <button type="button" class="btn btn--texto" id="btnLimpiarFiltrosSocios">Limpiar</button>
+            </div>
+          </form>
+
+          <div class="tabla-envoltura">
+            <table class="tabla" id="tablaSocios">
+              <thead><tr><th>Socio</th><th>Contacto</th><th>%</th><th>Estado</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <form class="formulario oculto" id="formSocios" data-entidad="socios" novalidate>
+            <input type="hidden" name="id">
+            <h3 class="formulario__titulo"></h3>
+            <label class="campo"><span>Nombre de la empresa</span><input type="text" name="nombre" maxlength="100" required><small class="campo-error" data-error-para="nombre"></small></label>
+            <label class="campo"><span>Tipo de socio</span>
+              <select name="tipo" id="sociosFormTipo" required></select>
+              <small class="campo-error" data-error-para="tipo"></small>
+            </label>
+            <label class="campo"><span>Cédula jurídica</span><input type="text" name="cedulaJuridica" inputmode="numeric" placeholder="3-101-456789" maxlength="14" required><small class="campo-error" data-error-para="cedulaJuridica"></small></label>
+            <label class="campo"><span>Correo</span><input type="email" name="correo" maxlength="150" required><small class="campo-error" data-error-para="correo"></small></label>
+            <label class="campo"><span>Teléfono</span><input type="tel" name="telefono" inputmode="tel" placeholder="2234-5678" maxlength="16" required><small class="campo-error" data-error-para="telefono"></small></label>
+            <label class="campo"><span>Porcentaje del convenio (0 a 100)</span><input type="number" name="porcentaje" min="0" max="100" step="0.01" value="0" required><small class="campo-error" data-error-para="porcentaje"></small></label>
+            <label class="campo campo--check"><input type="checkbox" name="activo" checked><span>Activo</span></label>
+            <small class="campo-error" data-error-para="estado"></small>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario">Guardar</button>
+              <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== SEGURIDAD (H3): cambiar mi clave ===== -->
+        <section class="vista" id="vista-seguridad">
+          <div class="vista-cabecera"><h2><i class="fa-solid fa-shield-halved"></i> Seguridad</h2></div>
+          <p class="vista-ayuda">Cambia tu clave del panel. Por seguridad, la clave vence cada cierto tiempo y no puede repetir ninguna de tus últimas 10 claves.</p>
+
+          <form class="formulario" id="formCambiarClaveAdmin">
+            <label class="campo"><span>Clave actual</span><input type="password" name="claveActual" autocomplete="current-password" required><small class="campo-error" data-error-para="claveActual"></small></label>
+            <label class="campo"><span>Clave nueva</span><input type="password" id="adminClaveNueva" name="claveNueva" autocomplete="new-password" required><small class="campo-error" data-error-para="claveNueva"></small></label>
+            <ul class="requisitos-clave" id="adminClaveRequisitos"></ul>
+            <label class="campo"><span>Confirmar clave nueva</span><input type="password" id="adminClaveConfirmar" name="claveConfirmar" autocomplete="new-password" required></label>
+            <p class="campo__coincide" id="adminClaveCoincide"></p>
+            <div class="formulario__botones">
+              <button type="submit" class="btn btn--primario"><i class="fa-solid fa-check"></i> Guardar clave nueva</button>
+            </div>
+          </form>
+
+          <!-- H#4: desbloqueo rapido con huella. Solo aparece dentro de la
+               app empacada de Android, y solo si el celular tiene huella
+               configurada (ver actualizarFilaBiometriaAdmin). -->
+          <h3 class="vista-subtitulo">Desbloqueo rápido</h3>
+          <div class="cuenta__ajuste oculto" id="filaBiometriaAdmin">
+            <span class="accesos__icono"><i class="fa-solid fa-fingerprint"></i></span>
+            <span class="accesos__texto"><strong>Usar mi huella</strong><small>En vez de escribir tu clave la próxima vez que abras la app</small></span>
+            <label class="interruptor">
+              <input type="checkbox" id="toggleBiometriaAdmin" />
+              <span class="interruptor__pista"><span class="interruptor__bola"></span></span>
+            </label>
+          </div>
+          <small class="campo-error" id="errorBiometriaAdmin"></small>
+
+          <!-- HU5: Google Authenticator opcional por cuenta (dueño o
+               empleado). Igual de idea que el sitio publico del cliente:
+               el interruptor solo abre el panel correspondiente, la
+               activacion/desactivacion de verdad la hacen los botones
+               "Confirmar" de cada panel. -->
+          <h3 class="vista-subtitulo">Google Authenticator</h3>
+          <div class="cuenta__ajuste" id="filaTotpAdmin">
+            <span class="accesos__icono"><i class="fa-solid fa-mobile-screen-button"></i></span>
+            <span class="accesos__texto"><strong>Usar la app en vez del correo</strong><small>Pide el código de la app al iniciar sesión, en vez del que llega por correo</small></span>
+            <label class="interruptor">
+              <input type="checkbox" id="toggleTotpAdmin" />
+              <span class="interruptor__pista"><span class="interruptor__bola"></span></span>
+            </label>
+          </div>
+          <small class="campo-error" id="errorTotpAdmin"></small>
+
+          <div class="cuenta__ajuste-detalle oculto" id="panelActivarTotpAdmin">
+            <p>Escanea este código QR con Google Authenticator (o escribe el código de abajo a mano en la app) y después escribe aquí el código de 6 dígitos que te muestre, para confirmar que quedó bien configurada.</p>
+            <img id="totpQrAdmin" alt="Código QR para activar Google Authenticator" style="display:block;margin:12px auto;max-width:200px;width:100%;" />
+            <p style="text-align:center;font-family:monospace;letter-spacing:2px;word-break:break-all;" id="totpSecretoAdmin"></p>
+            <label class="campo"><span>Código de 6 dígitos</span><input type="text" id="totpConfirmarCodigoAdmin" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"></label>
+            <small class="campo-error" id="errorActivarTotpAdmin"></small>
+            <div class="formulario__botones">
+              <button type="button" class="btn btn--primario" id="btnConfirmarActivarTotpAdmin"><i class="fa-solid fa-check"></i> Confirmar y activar</button>
+              <button type="button" class="btn btn--texto" id="btnCancelarActivarTotpAdmin">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="cuenta__ajuste-detalle oculto" id="panelDesactivarTotpAdmin">
+            <p>Escribe tu clave actual para desactivar Google Authenticator. Vuelves a recibir el código por correo en cada inicio de sesión.</p>
+            <label class="campo"><span>Tu clave actual</span><input type="password" id="totpClaveDesactivarAdmin" autocomplete="current-password" placeholder="Confirma tu clave"></label>
+            <small class="campo-error" id="errorDesactivarTotpAdmin"></small>
+            <div class="formulario__botones">
+              <button type="button" class="btn btn--secundario" id="btnConfirmarDesactivarTotpAdmin"><i class="fa-solid fa-xmark"></i> Desactivar</button>
+              <button type="button" class="btn btn--texto" id="btnCancelarDesactivarTotpAdmin">Cancelar</button>
+            </div>
+          </div>
+
+          <!-- H6: cuentas del panel (dueño/empleado), exclusivo del Rol
+               "Dueño" por completo (el backend ya lo exige en
+               usuariosAdminRoutes.js: un Empleado ni siquiera puede ver
+               la lista). Todo este bloque se oculta entero si quien
+               esta logueado no es Dueño (ver aplicarPermisosPorRol). -->
+          <div id="bloqueCuentasPanel">
+            <div class="vista-cabecera" style="margin-top:28px;">
+              <h3><i class="fa-solid fa-users-gear"></i> Cuentas del panel</h3>
+              <button type="button" class="btn btn--primario oculto" id="btnNuevaCuentaUsuario" data-abrir-form="usuarios"><i class="fa-solid fa-plus"></i> Nueva</button>
+            </div>
+            <p class="vista-ayuda">Cada cuenta nueva entra con una clave temporal generada por el sistema (nadie la escribe a mano) y tiene que cambiarla en su primer inicio de sesión.</p>
+
+            <div class="alerta-clave-temporal oculto" id="alertaClaveTemporal">
+              <p><i class="fa-solid fa-circle-info"></i> Esta clave se muestra UNA SOLA VEZ. Dásela a la persona para que la use en su primer inicio de sesión:</p>
+              <div class="alerta-clave-temporal__caja">
+                <code id="valorClaveTemporal"></code>
+                <button type="button" class="btn btn--pequeno btn--texto" id="btnCopiarClaveTemporal" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+              </div>
+              <button type="button" class="btn btn--secundario btn--ancho" id="btnCerrarClaveTemporal">Ya la guardé</button>
+            </div>
+
+            <div class="tabla-envoltura">
+              <table class="tabla" id="tablaUsuarios">
+                <thead><tr><th>Correo</th><th>Rol</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <form class="formulario oculto" id="formUsuarios" data-entidad="usuarios">
+              <h3 class="formulario__titulo">Nueva cuenta del panel</h3>
+              <label class="campo"><span>Correo</span><input type="email" name="correo" required><small class="campo-error" data-error-para="correo"></small></label>
+              <label class="campo"><span>Rol</span>
+                <select name="rol" required>
+                  <option value="Empleado">Empleado</option>
+                  <option value="Dueño">Dueño</option>
+                </select>
+                <small class="campo-error" data-error-para="rol"></small>
+              </label>
+              <div class="formulario__botones">
+                <button type="submit" class="btn btn--primario">Crear cuenta</button>
+                <button type="button" class="btn btn--texto" data-cerrar-form>Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </section>
+  
+   <div class="modal-detalle oculto" id="modalDetalleFila">
+    <div class="modal-detalle__fondo" id="modalDetalleFondo"></div>
+    <div class="modal-detalle__panel">
+      <div class="modal-detalle__cabecera">
+        <h3 id="modalDetalleTitulo">Detalle</h3>
+        <button class="btn btn--texto" id="btnCerrarDetalleFila" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-detalle__cuerpo" id="modalDetalleCuerpo"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast oculto"></div>
+
+  <script src="/config.js"></script>
+  <!-- ?v= al final (H7-bugfix): fuerza al navegador a bajar la version
+       nueva del archivo en vez de quedarse con una copia vieja en cache.
+       Cada vez que se edite scripts.js, hay que subir este numero. -->
+  <script src="/admin/scripts.js?v=20261121"></script>
+</body>
+</html>

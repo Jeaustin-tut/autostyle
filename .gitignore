@@ -1,0 +1,79 @@
+# ============================================================
+# Secretos y configuracion local (NUNCA versionar)
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+appsettings.Local.json
+!appsettings.Local.example.json
+
+# ============================================================
+# Node.js
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ============================================================
+# Python
+# ============================================================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================================
+# .NET
+# ============================================================
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# ============================================================
+# Android / Gradle
+# ============================================================
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Generado por Capacitor (se regenera con "npx cap sync android")
+autostyle-app/android/app/src/main/assets/public/
+autostyle-app/android/app/src/main/assets/capacitor.config.json
+autostyle-app/android/app/src/main/assets/capacitor.plugins.json
+autostyle-app/android/app/src/main/res/xml/config.xml
+autostyle-app/android/capacitor-cordova-android-plugins/
+
+# ============================================================
+# Editores y sistema operativo
+# ============================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+
+# ============================================================
+# Cache en tiempo de ejecucion
+# ============================================================
+autostyle-app/cache/

@@ -1,0 +1,53 @@
+/* ==========================================================
+   Autocompletar con el TSE (dentro de #formRegistroCliente).
+   Usa los mismos colores y radios de style.css (variables en :root).
+   ========================================================== */
+
+.tse {
+  background: var(--color-tarjeta);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio, 10px);
+  padding: 14px 14px 4px;
+  margin-bottom: 18px;
+}
+.tse__titulo { font-size: .9rem; font-weight: 600; margin-bottom: 10px; }
+.tse__titulo i { color: var(--color-primario-texto); margin-right: 6px; }
+
+/* ---------- Nacional / Extranjero ---------- */
+.tse__tipos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
+.tse__tipo { position: relative; display: block; cursor: pointer; }
+.tse__tipo input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+.tse__tipo span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  font-size: .9rem;
+}
+.tse__tipo:hover span { border-color: var(--color-primario); }
+.tse__tipo input:checked + span {
+  border-color: var(--color-primario);
+  color: var(--color-texto);
+  background: rgba(230, 57, 70, 0.12);
+}
+.tse__tipo input:focus-visible + span { outline: 2px solid var(--color-primario); outline-offset: 2px; }
+
+/* ---------- identificacion + Buscar ---------- */
+.tse__fila { display: flex; gap: 8px; align-items: stretch; }
+.tse__fila input { flex: 1 1 auto; min-width: 0; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.tse__fila .btn { flex: 0 0 auto; min-width: 84px; }
+.tse__fila input:disabled, .tse__fila .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- mensaje de estado ---------- */
+.tse__estado { font-size: .82rem; min-height: 1.2em; margin: 0 0 10px; color: var(--color-texto-suave); }
+.tse__estado--ok { color: var(--color-exito-texto); font-weight: 600; }
+.tse__estado--error { color: var(--color-primario-texto); }
+
+/* ---------- el Nombre lo puso el TSE ---------- */
+#registroNombre.tse__nombre--tse { border-color: #2f9e64; background: rgba(47, 158, 100, 0.08); cursor: default; }
